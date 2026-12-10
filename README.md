@@ -4,7 +4,7 @@ Team **TableTurners** (Hamza Hossain, Talal Abid, Abdullah Ahsan), Byte City Mis
 
 - **Live:** https://byte-city-night-watch-jm89.onrender.com (`GET /health` → `{"status":"ok"}`)
 - **Endpoints:** `GET /health`, `POST /decide`
-- **Code commit:** `c4923dd` (branch `main`, auto-deployed)
+- **Code commit:** `2abeaed` (branch `main`, auto-deployed)
 
 ## Tech stack
 
@@ -54,9 +54,9 @@ No secrets are used.
 
 ```bash
 python verify/verify.py https://byte-city-night-watch-jm89.onrender.com
-# PASS 906/906 on https://byte-city-night-watch-jm89.onrender.com (...)
+# PASS 1021/1021 on https://byte-city-night-watch-jm89.onrender.com (...)
 python verify/test_parser.py
-# PASS 287/287
+# PASS 288/288
 python verify/test_engine.py
 # PASS: 0 problems
 ```
@@ -65,7 +65,7 @@ python verify/test_engine.py
 |---|---|
 | `verify/verify.py` | Replays `verify/cases.json` and every `verify/extra/*.json` against a URL. Nights get fresh session ids. Out-of-order waves are sent concurrently. Bodies are compared strictly on keys and JSON types (`explanation` ignored). |
 | `verify/extra/` | Ordering, duplicates, lost and stale seqs, ledger and holds, freezes, hold capacity, analyst verdicts, feature windows exactly at W and W+1 s, validation of every field (missing, null, wrong type, invalid UTF-8), config edge cases |
-| `verify/test_parser.py` | 287 rule texts → exact compiled rules, written by three independent sources. Cases outside the desk's wording conventions are listed with reasons in `verify/parser/REJECTED.md`. |
+| `verify/test_parser.py` | 288 rule texts → exact compiled rules, written by three independent sources. Cases outside the desk's wording conventions are listed with reasons in `verify/parser/REJECTED.md`. |
 | `verify/test_engine.py` | Offline: feature values computed by hand, every operator, rule combination and stop, ledger audit |
 | `verify/sync_cases.py` | Pulls a teammate's case files into `verify/`. Never overwrites files we have corrected. |
 
@@ -84,7 +84,7 @@ Every generated test expectation was checked against the spec before use. Wrong 
 ## Known limitations
 
 - State lives in memory. A restart during a night loses that night. We don't deploy during evaluation, and a keep-alive ping keeps the free instance warm.
-- On the free tier we saw one response spike of 5.9 s; reruns of the same night stayed at 80–120 ms.
+- Rule texts are compiled once and cached. A very large new ruleset (1000 rules) takes about 1.5 s to compile, and other requests wait while it does.
 - The parser follows the desk's published wording conventions. A sentence outside them compiles to a never-matching condition rather than a guess.
 
 ## Credits
