@@ -349,9 +349,9 @@
   },
   "status": 400,
   "expect": {
-   "error": "INVALID_FIELD"
+   "error": "UNKNOWN_TYPE"
   },
-  "why": "type 5 is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+  "why": "type 5 is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4). | builder: lead decision D-10, non-string type -> UNKNOWN_TYPE"
  },
  {
   "name": "puku-type-object",
@@ -387,9 +387,9 @@
   },
   "status": 400,
   "expect": {
-   "error": "INVALID_FIELD"
+   "error": "UNKNOWN_TYPE"
   },
-  "why": "type {} is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+  "why": "type {} is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4). | builder: lead decision D-10, non-string type -> UNKNOWN_TYPE"
  },
  {
   "name": "puku-session-unknown",

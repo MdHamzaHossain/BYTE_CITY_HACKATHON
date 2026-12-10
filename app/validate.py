@@ -107,7 +107,11 @@ CONFIG = {
     "accounts": ListOf({"account_id": S, "customer_id": S, "balance": NN}),
     "rules": RULESET,
 }
-ENVELOPE = {"session_id": S, "seq": POS, "type": S, "ts": TS, "received_at": TS}
+def PRESENT(v):
+    return True  # any non-null value; membership is checked as UNKNOWN_TYPE (lead: "type": 5 -> UNKNOWN_TYPE)
+
+
+ENVELOPE = {"session_id": S, "seq": POS, "type": PRESENT, "ts": TS, "received_at": TS}
 TYPES = {
     "SESSION_START": {"config": CONFIG},
     "SESSION_END": {},
@@ -195,7 +199,7 @@ def validate_event(data, nights):
     """
     envelope = _walk(data, ENVELOPE)
     etype = envelope["type"]
-    if etype not in TYPES:
+    if type(etype) is not str or etype not in TYPES:
         raise Invalid("UNKNOWN_TYPE")
     night = nights.get(envelope["session_id"])
     if etype != "SESSION_START" and night is None:
