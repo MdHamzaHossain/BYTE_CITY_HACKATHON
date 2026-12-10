@@ -58,7 +58,8 @@ class Feature:
     """types counted, shared key, window in minutes (None = latest earlier event),
     whether the current event counts, an optional filter, and the aggregate."""
 
-    def __init__(self, types, key, window, agg, field=None, include_current=False, where=None):
+    def __init__(self, types, key, window, agg, field=None, include_current=False, where=None,
+                 filt=None):
         self.types = set(types)
         self.key = key
         self.window = window
@@ -66,6 +67,7 @@ class Feature:
         self.field = field        # for distinct / last
         self.include_current = include_current
         self.where = where
+        self.filt = filt or {_failed: "failed", _succeeded: "success"}.get(where)
 
     def qualifies(self, e):
         return e["type"] in self.types and (self.where is None or self.where(e))
@@ -124,7 +126,8 @@ FEATURES = {
     "f.cp_senders_30m": F(["TRANSFER"], "payee", 30, "distinct", "account_id", True),
     "f.cust_amt_60m": F(["TRANSFER", "LOGIN"], "customer", 60, "sum"),
     "f.dev_big_60m": F(["TRANSFER", "MFS_CASHOUT"], "device", 60, "count",
-                       where=lambda e: type(e.get("amount")) is int and e["amount"] >= 10000),
+                       where=lambda e: type(e.get("amount")) is int and e["amount"] >= 10000,
+                       filt="big"),
     "f.dev_fail_30m": F(["LOGIN"], "device", 30, "count", where=_failed),
     "f.dev_people_60m": F(["LOGIN", "TRANSFER"], "device", 60, "distinct", "customer.id"),
     "f.devices_60m": F(["LOGIN"], "customer", 60, "distinct", "device_id"),
@@ -141,13 +144,15 @@ FEATURES = {
     "f.new_device": F(["DEVICE_CHANGE"], "customer", None, "last", "new_device_id"),
     "f.out_cnt_60m": F(OUT, "account", 60, "count"),
     "f.out_new_sum_90m": F(["TRANSFER"], "account", 90, "sum",
-                           where=lambda e: path(e, "counterparty.first_seen") is None),
+                           where=lambda e: path(e, "counterparty.first_seen") is None,
+                           filt="newpayee"),
     "f.out_sum_30m_inc": F(OUT, "account", 30, "sum", include_current=True),
     "f.payers_60m": F(["TRANSFER"], "payee", 60, "distinct", "account_id"),
     "f.senders_15m": F(["TRANSFER"], "payee", 15, "distinct", "account_id", True),
     "f.senders_to_cp_60m": F(["TRANSFER"], "payee", 60, "distinct", "account_id", True),
     "f.small_card_10m": F(["CARD_TXN"], "card", 10, "count",
-                          where=lambda e: type(e.get("amount")) is int and e["amount"] <= 100),
+                          where=lambda e: type(e.get("amount")) is int and e["amount"] <= 100,
+                          filt="small"),
     "f.tr_max_60m": F(["TRANSFER"], "account", 60, "max"),
 }
 for _n in (20, 30, 45, 60):

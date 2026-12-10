@@ -119,6 +119,8 @@ def run_night(base, case, report):
     groups = []
     for item in case["deliveries"]:
         key = (item.get("wave", "seq"), item.get("block"))
+        if not isinstance(key[1], int):
+            key = ("seq", None)  # "dup" or any wave without a block number: one at a time
         if key[0] != "seq" and groups and groups[-1][0] == key:
             groups[-1][1].append(item)
         else:
@@ -151,7 +153,11 @@ def load_cases():
             data = json.loads(path.read_text(encoding="utf-8-sig"))
         except ValueError as err:
             sys.exit(f"{path}: invalid JSON: {err}")
-        yield from data if isinstance(data, list) else data["cases"]
+        for case in (data if isinstance(data, list) else data["cases"]):
+            if "deliveries" in case and "kind" not in case:  # Night 0 layout
+                case = {"name": f"{path.stem}:{case.get('night', 'night')}", "kind": "night",
+                        "waves": case.get("waves", []), "deliveries": case["deliveries"]}
+            yield case
 
 
 def main():
