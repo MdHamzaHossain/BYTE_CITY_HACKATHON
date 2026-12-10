@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: byte-city-night-watch
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # One worker only: per-night ordering and locks live in the process.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
