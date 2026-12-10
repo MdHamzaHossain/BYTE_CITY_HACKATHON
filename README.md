@@ -8,14 +8,36 @@ Team **TableTurners** (Hamza Hossain, Talal Abid, Abdullah Ahsan), Byte City Mis
 
 ## How it works
 
+```mermaid
+flowchart TD
+    A["POST /decide"] --> V{"Valid?"}
+    V -- no --> E["400 with error code"]
+    V -- yes --> S{"Where is this seq?"}
+    S -- "same duplicate" --> R["Replay first answer"]
+    S -- "changed duplicate" --> M["409 PAYLOAD_MISMATCH"]
+    S -- "already given up" --> T["409 STALE_SEQ"]
+    S -- "too early" --> W["Wait for the gap, give up after timeout"]
+    W --> K
+    S -- "next in order" --> K{"Event type"}
+    K -- "session start, rules update" --> C["Compile English rules"] --> ACK["ACK"]
+    K -- "analyst verdict" --> H["Release or capture the hold"] --> ACK
+    K -- "login, SIM swap, other" --> N["Add to night history"] --> ACK
+    K -- "money in" --> I["Credit the account"] --> D["Decision response"]
+    K -- "money out" --> F{"Account frozen?"}
+    F -- yes --> D
+    F -- no --> B{"Enough funds?"}
+    B -- no --> D
+    B -- yes --> L["Evaluate rules over facts and features"]
+    L --> Q["Hourly hold capacity, then freeze"]
+    Q --> G["Update the ledger"] --> D
 ```
-POST /decide
-  → validate      strict types, one error code per problem      app/validate.py
-  → sequence      per-night order, duplicates, lost events      app/night.py
-  → money checks  credit money in · freeze · funds              app/night.py
-  → rules         compiled English rules over 49 features       app/rules.py, features.py
-  → consequences  hold capacity · freeze · ledger · verdicts    app/night.py
-```
+
+| Step | Code |
+|---|---|
+| Validation | `app/validate.py` |
+| Ordering, money pipeline, holds, verdicts | `app/night.py` |
+| English → rule | `app/parser.py` |
+| Rule evaluation and features | `app/rules.py`, `app/features.py` |
 
 **Ordering.** Each night has its own sequencer. An early event waits for the missing one; a single timer gives it up after the gap timeout, and a late copy gets `STALE_SEQ`. A duplicate replays the first answer exactly, even if the rules changed since.
 
