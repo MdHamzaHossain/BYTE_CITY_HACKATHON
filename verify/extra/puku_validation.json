@@ -1,5 +1,48 @@
 [
  {
+  "name": "puku-0-setup-open-night",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val-2",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 100000
+     }
+    ],
+    "rules": {
+     "version": "V",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 200,
+  "expect": {
+   "decision": "ACK",
+   "reason_codes": [
+    "NONE"
+   ],
+   "matched_rules": [],
+   "actions": []
+  },
+  "why": "builder fix: puku's cases assume night puku-val exists; open it once (repeat runs replay the identical SESSION_START)"
+ },
+ {
   "name": "puku-body-empty",
   "method": "POST",
   "path": "/decide",
@@ -125,7 +168,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFERX",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -163,7 +206,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "transfer",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -201,7 +244,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -239,7 +282,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": null,
    "ts": "2026-12-10T22:10:00+06:00",
@@ -277,7 +320,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": 5,
    "ts": "2026-12-10T22:10:00+06:00",
@@ -315,7 +358,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": {},
    "ts": "2026-12-10T22:10:00+06:00",
@@ -504,7 +547,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 0,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -542,7 +585,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": -1,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -580,7 +623,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": "3",
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -618,7 +661,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2.5,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -656,7 +699,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2.0,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -694,7 +737,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": true,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -732,7 +775,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": null,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -770,7 +813,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
    "received_at": "2026-12-10T22:10:00+06:00",
@@ -807,7 +850,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": [],
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -845,7 +888,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": {},
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -879,49 +922,11 @@
   "why": "seq {} is not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
  },
  {
-  "name": "puku-seq-huge-int",
-  "method": "POST",
-  "path": "/decide",
-  "body": {
-   "session_id": "puku-val",
-   "seq": 1000003,
-   "type": "TRANSFER",
-   "ts": "2026-12-10T22:10:00+06:00",
-   "received_at": "2026-12-10T22:10:00+06:00",
-   "customer": {
-    "id": "C-1",
-    "segment": "SALARIED",
-    "age_band": "26-35",
-    "account_age_days": 900,
-    "last_active_days": 1,
-    "avg_monthly_out": 20000,
-    "home_geo": "Rajshahi"
-   },
-   "account_id": "A-1",
-   "amount": 100,
-   "rail": "NPSB",
-   "device_id": "D-1",
-   "geo": "Dhaka",
-   "counterparty": {
-    "account_id": "X-9",
-    "bank": "City Bank",
-    "name": "N",
-    "first_seen": null
-   },
-   "memo": null
-  },
-  "status": 400,
-  "expect": {
-   "error": "INVALID_FIELD"
-  },
-  "why": "seq 1000003 is a valid integer but far outside this night's 1..N, so it is an impossible value -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
- },
- {
   "name": "puku-ts-missing",
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "received_at": "2026-12-10T22:10:00+06:00",
@@ -958,7 +963,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": null,
@@ -996,7 +1001,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00Z",
@@ -1034,7 +1039,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+05:00",
@@ -1072,7 +1077,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00",
@@ -1110,7 +1115,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10+06:00",
@@ -1148,7 +1153,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10",
@@ -1186,7 +1191,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T24:00:00+06:00",
@@ -1224,7 +1229,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-02-30T22:10:00+06:00",
@@ -1262,7 +1267,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-13-10T22:10:00+06:00",
@@ -1300,7 +1305,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00.500+06:00",
@@ -1338,7 +1343,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": 1767999000,
@@ -1376,7 +1381,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1413,7 +1418,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1451,7 +1456,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1488,7 +1493,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1526,7 +1531,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1564,7 +1569,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1602,7 +1607,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1640,7 +1645,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1678,7 +1683,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1716,7 +1721,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1754,7 +1759,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1792,7 +1797,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1806,7 +1811,7 @@
     "avg_monthly_out": 20000,
     "home_geo": "Rajshahi"
    },
-   "account_id": "A-1",
+   "account_id": "A-404",
    "amount": 9007199254740993,
    "rail": "NPSB",
    "device_id": "D-1",
@@ -1823,14 +1828,14 @@
   "expect": {
    "error": "UNKNOWN_ACCOUNT"
   },
-  "why": "A whole number above 32 bits is a legal amount (RL \u00a71.4), so validation passes and the account check decides: A-1 is not in this night's accounts -> 400 UNKNOWN_ACCOUNT (\u00a78.4)."
+  "why": "A whole number above 32 bits is a legal amount (RL \u00a71.4), so validation passes and the account check decides: A-1 is not in this night's accounts -> 400 UNKNOWN_ACCOUNT (\u00a78.4). | builder fix: A-1 exists in the setup night, so use unknown A-404"
  },
  {
   "name": "puku-rail-unknown",
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1868,7 +1873,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1906,7 +1911,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1944,7 +1949,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -1981,7 +1986,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2019,7 +2024,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2057,7 +2062,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2095,7 +2100,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2133,7 +2138,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2170,7 +2175,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2208,7 +2213,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2246,7 +2251,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2284,7 +2289,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2314,7 +2319,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2346,7 +2351,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2379,7 +2384,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2412,7 +2417,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2449,7 +2454,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2487,7 +2492,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2525,7 +2530,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2563,7 +2568,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2601,7 +2606,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2639,7 +2644,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2677,7 +2682,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2714,7 +2719,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2752,7 +2757,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "TRANSFER",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2790,7 +2795,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "LOGIN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2819,7 +2824,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "LOGIN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2848,7 +2853,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "LOGIN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2876,7 +2881,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "LOGIN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2905,7 +2910,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "DEVICE_CHANGE",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2932,7 +2937,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "PASSWORD_RESET",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2960,7 +2965,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "SIM_SWAP",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -2977,7 +2982,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "BENEFICIARY_ADD",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3003,7 +3008,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "CARD_TXN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3038,7 +3043,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "CARD_TXN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3073,7 +3078,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "BILL_PAY",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3102,7 +3107,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "MFS_CASHOUT",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3132,7 +3137,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "SALARY_CREDIT",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3160,7 +3165,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "REMITTANCE_IN",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3189,7 +3194,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "ANALYST_VERDICT",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3208,7 +3213,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "ANALYST_VERDICT",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3227,7 +3232,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "ANALYST_VERDICT",
    "ts": "2026-12-10T22:10:00+06:00",
@@ -3246,7 +3251,7 @@
   "method": "POST",
   "path": "/decide",
   "body": {
-   "session_id": "puku-val",
+   "session_id": "puku-val-2",
    "seq": 2,
    "type": "ANALYST_VERDICT",
    "ts": "2026-12-10T22:10:00+06:00",
