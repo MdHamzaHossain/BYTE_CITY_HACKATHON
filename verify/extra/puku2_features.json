@@ -1,0 +1,2332 @@
+[
+ {
+  "name": "pk2-feat-window-edge",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Account-keyed out windows: an event exactly W minutes before is inside the window (both ends included) and one second later is outside; the include-current sum adds the current amount; mins_since_out floors.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-window-edge",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-W1",
+        "customer_id": "C-W1",
+        "balance": 500000
+       }
+      ],
+      "rules": {
+       "version": "V-W1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-W1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as card testing and keep checking the rest if both of these are true: the number of earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 15 minutes before this event, both ends of the window included, not counting this event, is 1 or more, and the number of earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 30 minutes before this event, both ends of the window included, not counting this event, is 2 or more."
+        },
+        {
+         "id": "R-W2",
+         "priority": 20,
+         "enabled": true,
+         "text": "Approve it with no fraud reason and keep checking the rest if all of these are met: the sum of the amounts of the earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 30 minutes before this event, both ends of the window included, not counting this event, is 2000 Taka or more, the sum of the amounts of the earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 30 minutes before this event, both ends of the window included, counting this event if it qualifies, is 3000 Taka or more, and the number of whole minutes since the latest earlier transfer, MFS cash-out, card payment or bill payment of the same account is 15 or less."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-W1 reads f.out_count_15m and f.out_count_30m; R-W2 reads f.out_sum_30m, f.out_sum_30m_inc and f.mins_since_out."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-window-edge",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-W1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-W1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-W1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-W1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 499000,
+     "facts": {
+      "f.out_count_15m": 0,
+      "f.out_count_30m": 0,
+      "f.out_sum_30m": 0,
+      "f.out_sum_30m_inc": 1000,
+      "f.mins_since_out": null
+     }
+    },
+    "why": "First outgoing of the night: both counts 0, earlier sum 0, include-current sum 1000, mins_since_out missing -> null; no rule matches."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-window-edge",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-W1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-W1",
+     "amount": 1500,
+     "rail": "NPSB",
+     "device_id": "D-W1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-W1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 497500,
+     "facts": {
+      "f.out_count_15m": 1,
+      "f.out_count_30m": 1,
+      "f.out_sum_30m": 1000,
+      "f.out_sum_30m_inc": 2500,
+      "f.mins_since_out": 15
+     }
+    },
+    "why": "Seq2 is exactly 15 minutes before, so it sits on the included lower bound: count_15m=1, count_30m=1, so R-W1's '30m count is 2 or more' fails and R-W2's sum_30m=1000 is under 2000 -> no rule matches."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-window-edge",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:01+06:00",
+     "received_at": "2026-12-10T22:15:01+06:00",
+     "customer": {
+      "id": "C-W1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-W1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-W1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-W1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "CARD_TESTING"
+     ],
+     "matched_rules": [
+      "R-W1",
+      "R-W2"
+     ],
+     "actions": [],
+     "balance_after": 497000,
+     "facts": {
+      "f.out_count_15m": 1,
+      "f.out_count_30m": 2,
+      "f.out_sum_30m": 2500,
+      "f.out_sum_30m_inc": 3000,
+      "f.mins_since_out": 0
+     }
+    },
+    "why": "One second later the 15m window starts at 22:00:01, so seq2 drops out but seq3 stays: count_15m=1, count_30m=2 -> R-W1 matches (HOLD); R-W2 also matches (2500>=2000, 3000>=3000, mins_since_out=0<=15) -> most severe wins, reason_codes keeps only CARD_TESTING, HOLD reserves 500."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-window-edge",
+     "seq": 5,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:16:00+06:00",
+     "received_at": "2026-12-10T22:16:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-include-current",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Include-current features on the very first event of the night: card_max_120m and out_sum_30m_inc count the current event, cp_senders_30m / senders_15m / senders_to_cp_60m count the current sender, payers_60m does not.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-include-current",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-I1",
+        "customer_id": "C-I1",
+        "balance": 300000
+       },
+       {
+        "account_id": "A-I2",
+        "customer_id": "C-I2",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-I1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-I1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as mule activity and keep checking the rest if any one of these is true: the biggest single card payment amount on this card over the 120 minutes before this one, counting this payment too is 100 or more, the sum of the amounts of the earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 30 minutes before this event, both ends of the window included, counting this event if it qualifies, is 1000 Taka or more, the number of different account senders who paid this payee account in the 30 minutes before this event, both ends of the window included, counting this transfer too if it is one, is 2 or more, or the number of different account senders who paid this payee account in the 15 minutes before this event, both ends of the window included, counting this transfer too if it is one, is 2 or more."
+        },
+        {
+         "id": "R-I2",
+         "priority": 20,
+         "enabled": true,
+         "text": "Approve it with no fraud reason and keep checking the rest if all of these are met: the number of different account senders who paid this payee account in the 60 minutes before this event, both ends of the window included, counting this transfer too if it is one, is 1 or more, and the number of different account senders who paid this payee account in the 60 minutes before this event, both ends of the window included, not counting this event, is 0."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-I1 reads f.card_max_120m, f.out_sum_30m_inc, f.cp_senders_30m and f.senders_15m; R-I2 reads f.senders_to_cp_60m and f.payers_60m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-include-current",
+     "seq": 2,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-I1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-I1",
+     "amount": 100,
+     "card_id": "K-I1",
+     "merchant": {
+      "id": "M-I1",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "ONLINE"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-I1"
+     ],
+     "actions": [],
+     "balance_after": 299900,
+     "facts": {
+      "f.card_max_120m": 100,
+      "f.out_sum_30m_inc": 100,
+      "f.cp_senders_30m": null,
+      "f.senders_15m": null,
+      "f.senders_to_cp_60m": null,
+      "f.payers_60m": null
+     }
+    },
+    "why": "First event of the night: card_max_120m counts the current card payment -> 100 (rule fires), out_sum_30m_inc counts it -> 100; the payee-keyed features are null because a card payment has no counterparty."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-include-current",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-I1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-I1",
+     "amount": 200,
+     "rail": "NPSB",
+     "device_id": "D-I1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-I1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [
+      "R-I2"
+     ],
+     "actions": [],
+     "balance_after": 299700,
+     "facts": {
+      "f.card_max_120m": null,
+      "f.out_sum_30m_inc": 300,
+      "f.cp_senders_30m": 1,
+      "f.senders_15m": 1,
+      "f.senders_to_cp_60m": 1,
+      "f.payers_60m": 0
+     }
+    },
+    "why": "First transfer to X-I1: the 'included' payee features count the current sender -> 1, payers_60m excludes it -> 0. card_max_120m is null because this transfer has no card_id. | auditor fix: R-I1 does not match (card_max null, inc 300<1000, cp_senders 1<2, senders_15m 1<2); R-I2 matches (senders_to_cp_60m 1>=1 and payers_60m eq 0) -> APPROVE [\"NONE\"] [\"R-I2\"]; debit 200 -> 299700."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-include-current",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:01+06:00",
+     "received_at": "2026-12-10T22:20:01+06:00",
+     "customer": {
+      "id": "C-I2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-I2",
+     "amount": 300,
+     "rail": "NPSB",
+     "device_id": "D-I2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-I1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-I1"
+     ],
+     "actions": [],
+     "balance_after": 299700,
+     "facts": {
+      "f.card_max_120m": null,
+      "f.out_sum_30m_inc": 300,
+      "f.cp_senders_30m": 2,
+      "f.senders_15m": 1,
+      "f.senders_to_cp_60m": 2,
+      "f.payers_60m": 1
+     }
+    },
+    "why": "The 15m window starts at 22:05:01, so seq3 (22:05:00) falls out and only the current sender remains -> senders_15m=1; the 30m window still holds seq3 and now a second sender -> cp_senders_30m=2 (fires R-I1); senders_to_cp_60m=2, payers_60m=1 (excludes current). | auditor fix: seq4 is from A-I2 (opening 300000), HOLD reserves 300 -> 299700, not 299400."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-include-current",
+     "seq": 5,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:21:00+06:00",
+     "received_at": "2026-12-10T22:21:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-current-missing-key",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Current event missing the key: MFS cash-out, card payment and bill payment carry no device_id, so every device-keyed feature is missing (null), not 0.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-current-missing-key",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-K1",
+        "customer_id": "C-K1",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-K1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-K1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as card testing and keep checking the rest if any one of these is true: the number of earlier transfers or MFS cash-outs of the same device whose amount is at least 10000, whose time is in the 60 minutes before this event, both ends of the window included, not counting this event, is 1 or more, the number of earlier logins of the same device that failed, whose time is in the 30 minutes before this event, both ends of the window included, not counting this event, is 1 or more, or the number of different customers who logged in or transferred from the same device in the 60 minutes before this event, both ends of the window included, not counting this event, is 2 or more."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-K1 reads f.dev_big_60m, f.dev_fail_30m and f.dev_people_60m; a missing device key makes each of them null, so the rule can never fire here."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-current-missing-key",
+     "seq": 2,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-K1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-K1",
+     "amount": 50000,
+     "agent_id": "AG-K1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 250000,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.dev_fail_30m": null,
+      "f.dev_people_60m": null
+     }
+    },
+    "why": "MFS cash-out has no device_id (not a listed field for MFS_CASHOUT), so the current event has no device key -> all three device features are missing -> null, and the rule's leaves are false."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-current-missing-key",
+     "seq": 3,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-K1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-K1",
+     "amount": 200,
+     "card_id": "K-K1",
+     "merchant": {
+      "id": "M-K1",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "POS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 249800,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.dev_fail_30m": null,
+      "f.dev_people_60m": null
+     }
+    },
+    "why": "Card payment carries no device_id either, so the device features stay missing even though seq2 already had a 50000 cash-out."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-current-missing-key",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-K1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-K1",
+     "amount": 3000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 246800,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.dev_fail_30m": null,
+      "f.dev_people_60m": null
+     }
+    },
+    "why": "Bill payment has no device_id -> device features null for a third time; the missing key is not 0."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-current-missing-key",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-K1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-K1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-K1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-K1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 245800,
+     "facts": {
+      "f.dev_big_60m": 0,
+      "f.dev_fail_30m": 0,
+      "f.dev_people_60m": 0
+     }
+    },
+    "why": "A transfer does carry device_id, so the features become real again: the earlier cash-out had no device and therefore never counts -> 0, not null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-current-missing-key",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:31:00+06:00",
+     "received_at": "2026-12-10T22:31:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-past-missing-key",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     5,
+     4
+    ]
+   }
+  ],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Past events of a counted type that lack the key never count: a 50000 MFS cash-out with no device_id never reaches dev_big_60m, and a transfer to a different payee never reaches the payee-keyed features.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-past-missing-key",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-P1",
+        "customer_id": "C-P1",
+        "balance": 300000
+       },
+       {
+        "account_id": "A-P2",
+        "customer_id": "C-P2",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-P1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-P1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as card testing and keep checking the rest if any one of these is true: the number of earlier transfers or MFS cash-outs of the same device whose amount is at least 10000, whose time is in the 60 minutes before this event, both ends of the window included, not counting this event, is 1 or more, the number of different account senders who paid this payee account in the 30 minutes before this event, both ends of the window included, counting this transfer too if it is one, is 2 or more, or the number of different MFS agents who paid out cash-outs from this account in the 90 minutes before this one, counting this cash-out too if it is one, is 2 or more."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-P1 reads f.dev_big_60m, f.cp_senders_30m and f.agents_90m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-past-missing-key",
+     "seq": 2,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-P1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-P1",
+     "amount": 50000,
+     "agent_id": "AG-P1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 250000,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.cp_senders_30m": null,
+      "f.agents_90m": 1
+     }
+    },
+    "why": "Cash-out has no device -> dev_big_60m null; no counterparty -> payee feature null; agents_90m counts the current agent -> 1."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-past-missing-key",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-P1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-P1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-P1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-P1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 230000,
+     "facts": {
+      "f.dev_big_60m": 0,
+      "f.cp_senders_30m": 1,
+      "f.agents_90m": 1
+     }
+    },
+    "why": "The transfer has device D-P1, but the earlier 50000 cash-out has no device at all, so it never counts toward dev_big_60m -> 0. cp_senders_30m counts the current sender -> 1."
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "event": {
+     "session_id": "pk2-feat-past-missing-key",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-P2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-P2",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-P2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-P2",
+      "bank": "City Bank",
+      "name": "Other",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 260000,
+     "facts": {
+      "f.dev_big_60m": 0,
+      "f.cp_senders_30m": 1,
+      "f.agents_90m": 0
+     }
+    },
+    "why": "This transfer goes to a different payee and a different account, so the earlier transfer to X-P1 does not count toward cp_senders_30m -> only the current sender -> 1; agents_90m is account-keyed and this account had no cash-outs -> 0. | auditor fix: wave order was [4,3] but the block holds seqs 4,5 -> made it a real ooo pair [5,4]; bodies unchanged (computed in seq order)."
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "event": {
+     "session_id": "pk2-feat-past-missing-key",
+     "seq": 4,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:11:00+06:00",
+     "received_at": "2026-12-10T22:11:00+06:00",
+     "customer": {
+      "id": "C-P1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-P1",
+     "amount": 3000,
+     "agent_id": "AG-P2",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "CARD_TESTING"
+     ],
+     "matched_rules": [
+      "R-P1"
+     ],
+     "actions": [],
+     "balance_after": 227000,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.cp_senders_30m": null,
+      "f.agents_90m": 2
+     }
+    },
+    "why": "Cash-out again has no device and no payee -> those two features null; agents_90m now sees AG-P1 and AG-P2 -> 2, which fires R-P1 and holds it. | auditor fix: body said APPROVE/NONE/[] although agents_90m=2 matches R-P1 -> HOLD CARD_TESTING [R-P1]; balance 227000 unchanged (reserve)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-past-missing-key",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:13:00+06:00",
+     "received_at": "2026-12-10T22:13:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-declined-held-count",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Declined, held and frozen-account events are still history: a declined transfer, a held transfer and a step-2 frozen decline all count towards out_count and out_sum, whatever their decision.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-D1",
+        "customer_id": "C-D1",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-D1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-D1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Decline it as an account takeover and freeze the account and don't check any further rules if the amount is 60000 Taka or more."
+        },
+        {
+         "id": "R-D2",
+         "priority": 20,
+         "enabled": true,
+         "text": "Hold it for the analysts as mule activity and keep checking the rest if the number of earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 20 minutes before this event, both ends of the window included, not counting this event, is 2 or more."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-D1 declines and freezes at 60000 or more; R-D2 holds when the account already made 2 or more outgoing payments in 20 minutes."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-D1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-D1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-D1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-D1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 290000,
+     "facts": {
+      "f.out_count_20m": 0
+     }
+    },
+    "why": "First outgoing: count 0, no rule matches, APPROVE debits 10000."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-D1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-D1",
+     "amount": 60000,
+     "rail": "NPSB",
+     "device_id": "D-D1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-D1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-D1"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-D1"
+      }
+     ],
+     "balance_after": 290000,
+     "facts": {
+      "f.out_count_20m": 1
+     }
+    },
+    "why": "60000 meets R-D1 -> DECLINE with freeze; the declined transfer still enters history, so out_count_20m=1 here."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-D1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-D1",
+     "amount": 5000,
+     "rail": "NPSB",
+     "device_id": "D-D1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-D1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 290000,
+     "facts": {}
+    },
+    "why": "The account was frozen at seq3, so step 2 answers before the rule engine: DECLINE ACCOUNT_FROZEN, no facts, no rules matched."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 5,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-D1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-D1",
+     "amount": 20000,
+     "source": "ACME LTD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 310000,
+     "facts": {}
+    },
+    "why": "Money in is credited even into a frozen account: +20000, no rules, no facts."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 6,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-D1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-D1",
+     "amount": 7000,
+     "agent_id": "AG-D1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 310000,
+     "facts": {}
+    },
+    "why": "Still frozen -> step 2 decline again; the frozen decline is a processed event and will count as history for later features."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-declined-held-count",
+     "seq": 7,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-latest-earlier",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Latest-earlier features after many matches: last_memo and mins_since_sim_swap follow the most recent qualifying event only, and the latest one wins even when several arrived.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-L1",
+        "customer_id": "C-L1",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-L1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-L1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as social engineering scam and keep checking the rest if any one of these is true: the memo on this account's most recent earlier transfer is equal to \"first\", the memo of the latest earlier event among the transfers or MFS cash-outs of the same account is equal to \"second\", the number of whole minutes since the customer's latest SIM swap is 30 or less, or the number of whole minutes since the customer's latest successful login is 45 or less."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-L1 reads f.last_memo, f.last_out_memo, f.mins_since_sim_swap and f.mins_since_login."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-L1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-L1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-L1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-L1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     },
+     "memo": "first"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 299000,
+     "facts": {
+      "f.last_memo": null,
+      "f.last_out_memo": null,
+      "f.mins_since_sim_swap": null,
+      "f.mins_since_login": null
+     }
+    },
+    "why": "First transfer of the night: there is no earlier transfer, so both memo features are missing; no SIM swap and no login yet -> both mins_since features null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 3,
+     "type": "SIM_SWAP",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-L1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SIM_SWAP is not a money event -> plain ACK; it still enters the history."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 4,
+     "type": "SIM_SWAP",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-L1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Second SIM swap -> plain ACK."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 5,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-L1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-L1",
+     "geo": "Dhaka",
+     "success": true
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Successful login -> plain ACK; it becomes the latest success for mins_since_login."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-L1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-L1",
+     "amount": 2000,
+     "rail": "NPSB",
+     "device_id": "D-L1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-L1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     },
+     "memo": "second"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-L1"
+     ],
+     "actions": [],
+     "balance_after": 297000,
+     "facts": {
+      "f.last_memo": "first",
+      "f.last_out_memo": "first",
+      "f.mins_since_sim_swap": 10,
+      "f.mins_since_login": 5
+     }
+    },
+    "why": "The latest earlier transfer is seq2, so last_memo/last_out_memo = \"first\" (the current memo is not an earlier event); the latest SIM swap is seq4 -> 10 minutes; the latest successful login is seq5 -> 5 minutes; both bounds are met -> HOLD."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 7,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:35:00+06:00",
+     "received_at": "2026-12-10T22:35:00+06:00",
+     "customer": {
+      "id": "C-L1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-L1",
+     "amount": 3000,
+     "agent_id": "AG-L1",
+     "geo": "Dhaka",
+     "memo": "third"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-L1"
+     ],
+     "actions": [],
+     "balance_after": 294000,
+     "facts": {
+      "f.last_memo": "second",
+      "f.last_out_memo": "second",
+      "f.mins_since_sim_swap": 15,
+      "f.mins_since_login": 10
+     }
+    },
+    "why": "Now the latest earlier transfer is seq6 with memo \"second\" -> last_memo and last_out_memo both \"second\"; mins_since_sim_swap=15 (seq4) and mins_since_login=10 (seq5)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-latest-earlier",
+     "seq": 8,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:36:00+06:00",
+     "received_at": "2026-12-10T22:36:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-distinct-repeats",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Different-X counts with repeats: agents_90m counts distinct agent values, devices_60m distinct devices, dev_people_60m distinct customers, so repeated senders or agents are counted once.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-R1",
+        "customer_id": "C-R1",
+        "balance": 300000
+       },
+       {
+        "account_id": "A-R2",
+        "customer_id": "C-R2",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-R1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as mule activity and keep checking the rest if any one of these is true: the number of different MFS agents who paid out cash-outs from this account in the 90 minutes before this one, counting this cash-out too if it is one, is 2 or more, the number of different devices the customer logged in with in the 60 minutes before this event, both ends of the window included, not counting this event, is 2 or more, or the number of different customers who logged in or transferred from the same device in the 60 minutes before this event, both ends of the window included, not counting this event, is 2 or more."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-R1 reads f.agents_90m, f.devices_60m and f.dev_people_60m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 2,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-R1",
+     "amount": 1000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 299000,
+     "facts": {
+      "f.agents_90m": 1,
+      "f.devices_60m": 0,
+      "f.dev_people_60m": null
+     }
+    },
+    "why": "First cash-out: agents_90m counts the current agent -> 1; the cash-out has no device_id -> dev_people_60m null; devices_60m is customer-keyed and there is no earlier login -> 0."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 3,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-R1",
+     "amount": 2000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 297000,
+     "facts": {
+      "f.agents_90m": 1,
+      "f.devices_60m": 0,
+      "f.dev_people_60m": null
+     }
+    },
+    "why": "The same agent a second time: agents_90m counts distinct agent values, so it stays 1 and the rule does not fire."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 4,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-R1",
+     "amount": 3000,
+     "agent_id": "AG-2",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-R1"
+     ],
+     "actions": [],
+     "balance_after": 294000,
+     "facts": {
+      "f.agents_90m": 2,
+      "f.devices_60m": 0,
+      "f.dev_people_60m": null
+     }
+    },
+    "why": "A second distinct agent appears: agents_90m=2 (AG-1, AG-2) -> R-R1 fires and holds it; HOLD reserves 3000."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 5,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "success": true
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Login on D-1 -> plain ACK; it is the first login for devices_60m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 6,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "success": true
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Same device again -> plain ACK; a repeated device must not raise devices_60m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 7,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "success": true
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "A second distinct device D-2 -> plain ACK."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-R1",
+     "amount": 4000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-R1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-R1"
+     ],
+     "actions": [],
+     "balance_after": 290000,
+     "facts": {
+      "f.agents_90m": 2,
+      "f.devices_60m": 2,
+      "f.dev_people_60m": 1
+     }
+    },
+    "why": "devices_60m counts distinct devices (D-1, D-2) -> 2, so the rule fires and holds; dev_people_60m counts distinct customers on device D-1 (only C-R1) -> 1; agents_90m is account-keyed and still 2."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 9,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:35:00+06:00",
+     "received_at": "2026-12-10T22:35:00+06:00",
+     "customer": {
+      "id": "C-R2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "success": true
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Another customer logs in on the shared device D-1 -> plain ACK; this is what makes dev_people_60m reach 2 later."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 10,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:40:00+06:00",
+     "received_at": "2026-12-10T22:40:00+06:00",
+     "customer": {
+      "id": "C-R1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-R1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-R1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-R1"
+     ],
+     "actions": [],
+     "balance_after": 289000,
+     "facts": {
+      "f.agents_90m": 2,
+      "f.devices_60m": 2,
+      "f.dev_people_60m": 2
+     }
+    },
+    "why": "Device D-1 now carries two distinct customers (C-R1, C-R2) within 60 minutes -> dev_people_60m=2 and the rule fires again."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-distinct-repeats",
+     "seq": 11,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:41:00+06:00",
+     "received_at": "2026-12-10T22:41:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-feat-sums-zero",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Sums including zero amounts and the three memo states: a present zero amount adds nothing but still counts as an event, and a memo that is absent, null or \"\" are three different facts.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:55:00+06:00",
+     "received_at": "2026-12-10T21:55:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:55:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-S1",
+        "customer_id": "C-S1",
+        "balance": 300000
+       }
+      ],
+      "rules": {
+       "version": "V-S1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-S1",
+         "priority": 10,
+         "enabled": true,
+         "text": "Hold it for the analysts as social engineering scam and keep checking the rest if any one of these is true: the memo contains any of these, ignoring case: \"\", the memo is missing or null, the sum of the amounts of the earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 30 minutes before this event, both ends of the window included, not counting this event, is 0 Taka, or the sum of the amounts of the earlier transfers, MFS cash-outs, card payments or bill payments of the same account whose time is in the 30 minutes before this event, both ends of the window included, counting this event if it qualifies, is 0 Taka."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-S1 reads event.memo (contains_any and is_missing) plus f.out_sum_30m and f.out_sum_30m_inc."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-S1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-S1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-S1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-S1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     },
+     "memo": "normal"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-S1"
+     ],
+     "actions": [],
+     "balance_after": 299999,
+     "facts": {
+      "f.out_sum_30m": 0,
+      "f.out_sum_30m_inc": 1
+     }
+    },
+    "why": "Memo \"normal\" is neither empty-string nor missing, but the earlier sum is 0 and the include-current sum is 1, so no zero-sum branch fires yet -> APPROVE. | auditor fix: f.out_sum_30m is 0 and the rule says \"is 0 Taka\" (eq 0) -> R-S1 matches -> HOLD; balance 299999 unchanged (reserve 1)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-S1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-S1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-S1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-S1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-S1"
+     ],
+     "actions": [],
+     "balance_after": 299998,
+     "facts": {
+      "f.out_sum_30m": 1,
+      "f.out_sum_30m_inc": 2
+     }
+    },
+    "why": "Memo absent -> is_missing is true -> HOLD. The earlier sum is 1, not 0: an absent memo does not make the amount zero. | auditor fix: balance_after 298998 -> 299998; each payment reserves 1, so 299999 - 1."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-S1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-S1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-S1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-S1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-S1"
+     ],
+     "actions": [],
+     "balance_after": 299997,
+     "facts": {
+      "f.out_sum_30m": 2,
+      "f.out_sum_30m_inc": 3
+     }
+    },
+    "why": "Memo null is also missing -> is_missing true -> HOLD; null and absent behave the same for is_missing but differ from \"\" for contains_any. | auditor fix: balance_after 297997 -> 299997; each payment reserves 1, so 299999 - 2."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-S1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-S1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-S1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-S1",
+      "bank": "City Bank",
+      "name": "Shop",
+      "first_seen": null
+     },
+     "memo": ""
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-S1"
+     ],
+     "actions": [],
+     "balance_after": 299996,
+     "facts": {
+      "f.out_sum_30m": 3,
+      "f.out_sum_30m_inc": 4
+     }
+    },
+    "why": "Memo \"\" is present, so contains_any with the empty element matches (it contains the empty string) -> HOLD; is_missing is false here, so the rule fires on the first branch only. | auditor fix: balance_after 296996 -> 299996; each payment reserves 1, so 299999 - 3."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 6,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-S1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-S1",
+     "amount": 1,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-S1"
+     ],
+     "actions": [],
+     "balance_after": 299995,
+     "facts": {
+      "f.out_sum_30m": 4,
+      "f.out_sum_30m_inc": 5
+     }
+    },
+    "why": "A bill payment has no memo field at all -> missing -> is_missing true -> HOLD; its amount 1 is added to both sums. | auditor fix: balance_after 295995 -> 299995; each payment reserves 1, so 299999 - 4."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-feat-sums-zero",
+     "seq": 7,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:21:00+06:00",
+     "received_at": "2026-12-10T22:21:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SESSION_END is not a money event -> plain ACK."
+   }
+  ]
+ }
+]

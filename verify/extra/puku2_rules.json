@@ -119,7 +119,7 @@
      "balance_after": 200000,
      "facts": {}
     },
-    "why": "R-A and R-Z share priority 30, so the tie is broken by id and R-A is evaluated first; both match on 5000, R-A keeps going and R-Z stops; DECLINE beats HOLD, the reasons keep evaluation order, and R-M (disabled) never matches. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+    "why": "R-A and R-Z share priority 30, so the tie is broken by id and R-A is evaluated first; both match on 5000, R-A keeps going and R-Z stops; DECLINE beats HOLD, the reasons keep evaluation order, and R-M (disabled) never matches. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -632,7 +632,7 @@
      "balance_after": 198500,
      "facts": {}
     },
-    "why": "5000 clears both R-NEW and R-NEW2; R-NEW has no stop so R-NEW2 is also evaluated and stops; DECLINE is the most severe and the reasons keep evaluation order. | auditor fix: balance_after 199900 -> 198500: DECLINE has no money effect -> stays 198500. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+    "why": "5000 clears both R-NEW and R-NEW2; R-NEW has no stop so R-NEW2 is also evaluated and stops; DECLINE is the most severe and the reasons keep evaluation order. | auditor fix: balance_after 199900 -> 198500: DECLINE has no money effect -> stays 198500. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -1075,7 +1075,7 @@
       "f.out_count_10m": 2
      }
     },
-    "why": "R-UNK and R-UNK2 still never match even though two outgoing payments happened inside 45 minutes, because no 45-minute count exists; R-A matches (2500) and continues, R-B matches and stops -> DECLINE beats HOLD, both reasons kept in order, no freeze so the account is not frozen and the balance is unchanged. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+    "why": "R-UNK and R-UNK2 still never match even though two outgoing payments happened inside 45 minutes, because no 45-minute count exists; R-A matches (2500) and continues, R-B matches and stops -> DECLINE beats HOLD, both reasons kept in order, no freeze so the account is not frozen and the balance is unchanged. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -1915,7 +1915,7 @@
       "f.out_count_10m": 1
      }
     },
-    "why": "An explicit null memo is missing for is_missing, so R-MEMO still matches; one earlier outgoing payment makes R-F match and stop; DECLINE beats HOLD and the reasons keep the evaluation order with NONE dropped. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+    "why": "An explicit null memo is missing for is_missing, so R-MEMO still matches; one earlier outgoing payment makes R-F match and stop; DECLINE beats HOLD and the reasons keep the evaluation order with NONE dropped. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -2005,7 +2005,7 @@
       "f.out_count_10m": 2
      }
     },
-    "why": "A bill payment has no rail, so the rail is missing and not_in [] is false even though the list is empty; it has no memo (missing) and no counterparty (first_seen missing), so both is_missing rules match; two outgoing payments in the window make R-F match. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+    "why": "A bill payment has no rail, so the rail is missing and not_in [] is false even though the list is empty; it has no memo (missing) and no counterparty (first_seen missing), so both is_missing rules match; two outgoing payments in the window make R-F match. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",

@@ -813,5 +813,22 @@
    "stop": false
   },
   "why": "regression: comma before the window phrase (teammate B3)"
+ },
+ {
+  "text": "Hold it for the analysts as mule activity and keep checking the rest if the number of different customers who logged in or transferred from the same device in the 60 minutes before this event is 2 or more.",
+  "expect": {
+   "when": {
+    "fact": "f.dev_people_60m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "regression: 'logged in or transferred' (teammate puku features)"
  }
 ]

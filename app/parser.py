@@ -155,7 +155,7 @@ class Cond:
                    r"(?:\s+(?:two|three))?\s*,?", " ", s)
         s = re.sub(r"\bas\s+well\s+as\b|\band\s+also\b|\bplus\b", " and ", s)
         # verb forms of event-type lists: "logged in or made transfers" -> "logins/transfers"
-        s = re.sub(r"\b(?:logged\s+in|made\s+logins?)\s+(?:or|and)\s+(?:made\s+|did\s+)?transfers?\b|"
+        s = re.sub(r"\b(?:logged\s+in|made\s+logins?)\s+(?:or|and)\s+(?:(?:made\s+|did\s+)?transfers?|transferred)\b|"
                    r"\btransferred\s+(?:or|and)\s+logged\s+in\b|\bmade\s+transfers?\s+(?:or|and)\s+logged\s+in\b",
                    " logins/transfers ", s)
         s = re.sub(_TYPE + r"(?:\s*(?:,|,?\s+or|,?\s+and)\s+(?:an?\s+)?" + _TYPE + r")+",
