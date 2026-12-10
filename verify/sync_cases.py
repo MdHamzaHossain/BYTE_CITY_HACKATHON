@@ -74,6 +74,9 @@ def main():
             if old == raw:
                 print(f"same    {folder}/{name}")
                 continue
+            if old and b"builder correction" in old and b"builder correction" not in raw:
+                print(f"KEPT    {folder}/{name}: local builder corrections; ask the teammate to apply them")
+                continue
             target.write_bytes(raw)
             print(f"{'CHANGED' if old else 'NEW    '} {folder}/{name}")
     sys.exit(1 if failed else 0)
