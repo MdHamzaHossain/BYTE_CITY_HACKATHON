@@ -6,6 +6,48 @@ Team **TableTurners** (Hamza Hossain, Talal Abid, Abdullah Ahsan), Byte City Mis
 - **Endpoints:** `GET /health`, `POST /decide`
 - **Code commit:** `2abeaed` (branch `main`, auto-deployed)
 
+## How it works
+
+```
+POST /decide
+  → validate      strict types, one error code per problem      app/validate.py
+  → sequence      per-night order, duplicates, lost events      app/night.py
+  → money checks  credit money in · freeze · funds              app/night.py
+  → rules         compiled English rules over 49 features       app/rules.py, features.py
+  → consequences  hold capacity · freeze · ledger · verdicts    app/night.py
+```
+
+**Ordering.** Each night has its own sequencer. An early event waits for the missing one; a single timer gives it up after the gap timeout, and a late copy gets `STALE_SEQ`. A duplicate replays the first answer exactly, even if the rules changed since.
+
+**Rules.** The strictest decision among matched rules wins (DECLINE > HOLD > APPROVE), and reasons come only from the matched rules with that decision. Rule texts are compiled at SESSION_START / RULES_UPDATE and cached.
+
+**Facts.** Every fact or feature read by any enabled rule is reported, `null` when missing.
+
+## What we did differently
+
+### 1. We compile English ourselves, with no model at request time
+A rule is read in layers: quoted values are set aside, the outcome is read from the desk's fixed words, the grouping ("both", "either", "all of these", "it is not the case that") becomes a tree, and each condition becomes one `fact · operator · value`. Same text in, same rule out, in milliseconds.
+
+> If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, and on top of both of those either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules.
+
+becomes
+
+```json
+{"when": {"all": [
+   {"fact": "f.mins_since_sim_swap", "op": "lte", "value": 60},
+   {"fact": "counterparty.is_new", "op": "eq", "value": true},
+   {"any": [{"fact": "event.amount", "op": "gte", "value": 50000},
+            {"fact": "f.out_count_10m", "op": "gte", "value": 1}]}]},
+ "then": {"decision": "DECLINE", "reason": "ACCOUNT_TAKEOVER", "freeze": true},
+ "stop": true}
+```
+
+### 2. Features are matched by meaning, not by memorised sentences
+Each of the 49 features is one declarative entry in `app/features.py`: event types, shared key (account, customer, card, device, payee), time window, aggregation, filter, and whether the current event counts. The parser extracts those same attributes from a phrase and looks for the entry that fits, so a new wording of a known feature still lands on it. A window the table does not define is treated as an undefined fact rather than rounded to a near one.
+
+### 3. Many adversaries, one referee
+Test cases came from our own session, a teammate's Claude (including a red-team pass against the live API) and puku, a different vendor's model. The problem statement was the referee: when a case failed, we checked it against the spec, then fixed either the code or the expectation. This loop found real parser bugs, such as a quoted value with no "is" ("used at the merchant \"M-66\"") silently never matching.
+
 ## Tech stack
 
 | Part | Choice |
@@ -35,12 +77,6 @@ curl http://localhost:8000/health
 | POST | `/decide` | One event per call. `200` with the decision body, `ACK` for non-money events. |
 | | | `400 {"error": MALFORMED_JSON / MISSING_FIELD / INVALID_FIELD / UNKNOWN_TYPE / UNKNOWN_SESSION / UNKNOWN_ACCOUNT}` |
 | | | `409 {"error": PAYLOAD_MISMATCH / STALE_SEQ}` for a changed duplicate or a seq already given up |
-
-How a night is handled:
-- **Ordering:** events are put back in seq order. Out-of-order events wait. A missing seq is given up after the gap timeout, and late copies get `STALE_SEQ`. A duplicate replays its first answer exactly.
-- **Money pipeline:** credit money in, then check freeze and funds, then evaluate the rules (strictest decision wins: DECLINE > HOLD > APPROVE; reasons come from the matched rules with that decision, in rule order), then check the hourly hold limit, then apply freeze and the money effect. Analyst verdicts release or capture holds, and a FRAUD verdict marks the payee.
-- **Rules:** English rule texts are compiled once per SESSION_START / RULES_UPDATE. A condition the parser can't read becomes a fact the keyword table doesn't define, so it reads as missing and the rule never matches by accident.
-- **Facts:** every fact or feature read by an enabled rule is reported, `null` when missing.
 
 ## Environment variables
 
@@ -79,13 +115,13 @@ Measured on the live URL: typical response 80–150 ms. The slowest responses (~
 | Claude Code (teammate) | Claude Opus 5.5 | Night and parser test cases, spec audit |
 | puku-cli (two seats) | puku-ai-2.7 | Independent adversarial test cases (night, validation and parser sets) |
 
-Every generated test expectation was checked against the spec before use. Wrong ones were corrected (with a note in the case's `why`) or dropped.
+AI-written expectations were treated as claims, not truth: each failing one was checked against the spec, then the code was fixed or the case was corrected (noted in its `why`) or dropped.
 
 ## Known limitations
 
 - State lives in memory. A restart during a night loses that night. We don't deploy during evaluation, and a keep-alive ping keeps the free instance warm.
 - Rule texts are compiled once and cached. A very large new ruleset (1000 rules) takes about 1.5 s to compile, and other requests wait while it does.
-- The parser follows the desk's published wording conventions. A sentence outside them compiles to a never-matching condition rather than a guess.
+- The parser is built for the desk's published wording conventions. A phrase it cannot place is treated as a missing value, and a rule whose outcome it cannot read never matches. A wording we did not foresee can still be misread.
 
 ## Credits
 
