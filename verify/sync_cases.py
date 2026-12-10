@@ -54,6 +54,8 @@ def main():
             continue
         names = sorted({urllib.parse.unquote(n) for n in re.findall(r'href="([^"/?]+\.json)"', listing)})
         for name in names:
+            if name.startswith(("builder", "puku_")) or name == "cases.json":
+                continue  # ours: never pulled back from the teammate
             if not re.fullmatch(r"[\w .-]+\.json", name) or name.startswith("."):
                 print(f"SKIP {folder}/{name}: unsafe name")
                 continue
