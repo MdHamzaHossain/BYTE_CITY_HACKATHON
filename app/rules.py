@@ -1,3 +1,4 @@
+import functools
 """Ruleset compile + evaluate (contract §8, Rule Language §1).
 
 A compiled rule is {"id", "when": condition, "then": {"decision", "reason", "freeze"}, "stop"}.
@@ -21,6 +22,12 @@ class Ruleset:
         self.fact_names = _graded_facts(self.rules)
 
 
+# Rulesets repeat across nights and updates: compile each text once. Results are read-only.
+@functools.lru_cache(maxsize=4096)
+def _parse_cached(text):
+    return parser.parse_rule(text)
+
+
 def compile_ruleset(raw):
     """Never raises (decision D-3: always ACK). A rule the parser cannot read never matches."""
     entries = sorted(raw["rules"], key=lambda r: (r["priority"], r["id"]))
@@ -29,7 +36,7 @@ def compile_ruleset(raw):
         if not entry["enabled"]:
             continue
         try:
-            rule = parser.parse_rule(entry["text"])
+            rule = _parse_cached(entry["text"])
         except Exception:
             log.exception("parser crashed on rule %s", entry["id"])
             rule = None

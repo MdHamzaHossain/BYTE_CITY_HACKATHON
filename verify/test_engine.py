@@ -27,6 +27,7 @@ def check(label, expected, actual):
 async def run_events(events, fixture=None):
     """Feed events in seq order through validation + one Night; return {seq: (status, body)}."""
     parser.parse_rule = (lambda text: fixture.get(text)) if fixture else (lambda text: None)
+    rules._parse_cached.cache_clear()  # compiled texts are cached; fixtures change per scenario
     nights, out = {}, {}
     for raw in events:
         event = validate_event(json.loads(json.dumps(raw)), nights)
@@ -196,6 +197,7 @@ def combination():
                      {"id": "z", "priority": 0, "enabled": False, "text": "Z"}]}
     parser.parse_rule = {"A": compiled(leaf("event.amount", "gt", 100)),
                          "B": compiled(leaf("event.amount", "gt", 100)), "Z": None}.get
+    rules._parse_cached.cache_clear()
     rs2 = rules.compile_ruleset(raw)
     check("priority tie by id, disabled skipped", ["a", "b"], [r["id"] for r in rs2.rules])
     check("default when nothing matches", ("HOLD", ["CARD_TESTING"], [], False, {}),
