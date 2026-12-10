@@ -1,0 +1,1634 @@
+[
+ {
+  "name": "pk2-chaos-b-1",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     6,
+     5
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     7
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     10,
+     9
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     11,
+     10
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     13,
+     12
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     15,
+     14
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     17,
+     16
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     19,
+     18
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     21,
+     20
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     23,
+     22
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     25,
+     24
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     27,
+     26
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     29,
+     28
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     31,
+     30
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     32
+    ]
+   }
+  ],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "A long night of pure chaos: fifteen out-of-order waves, duplicates, a lost seq that is given up and then arrives twice, a RULES_UPDATE mid-night, two freezes, hold capacity that runs out inside one Dhaka hour, analyst verdicts that release, capture and confirm a payee, and rules that read features. | auditor: every body recomputed by hand; 3 fixes (seq27 facts, seq33 dropped, seq24 mismatch re-waved).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T01:00:00+06:00",
+      "hold_capacity_per_hour": 2,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-CB1",
+        "customer_id": "C-CB1",
+        "balance": 200000
+       },
+       {
+        "account_id": "A-CB2",
+        "customer_id": "C-CB2",
+        "balance": 150000
+       },
+       {
+        "account_id": "A-CB3",
+        "customer_id": "C-CB3",
+        "balance": 80000
+       }
+      ],
+      "rules": {
+       "version": "R-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-CB-ATO",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the customer's latest SIM swap was 45 minutes ago or less, and it is a transfer to a payee this customer has never paid before, and either the amount is 40000 Taka or more or this account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules."
+        },
+        {
+         "id": "R-CB-BUST",
+         "priority": 20,
+         "enabled": true,
+         "text": "If this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest."
+        },
+        {
+         "id": "R-CB-CARD",
+         "priority": 30,
+         "enabled": true,
+         "text": "If how many times this same card was already used for a card payment in the 10 minutes before this one is 3 or more, hold it for the analysts as card testing, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-1 has three rules. R-CB-ATO reads f.mins_since_sim_swap, counterparty.is_new, f.out_count_10m; R-CB-BUST reads f.out_count_10m; R-CB-CARD reads f.card_count_10m. Only those four facts are ever reported; event.* is never echoed. Capacity is 2 holds per Dhaka hour."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 2,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:01:00+06:00",
+     "received_at": "2026-12-10T22:01:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-CB1",
+     "geo": "Dhaka",
+     "success": false
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "A failed login for C-CB1 on D-CB1. It enters the night's history (every valid processed event counts) but it is not a money event, so it never reaches the rule engine and reports no facts."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 3,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:02:00+06:00",
+     "received_at": "2026-12-10T22:02:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-CB1",
+     "geo": "Dhaka",
+     "success": false
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Second failed login for C-CB1. No rule reads failed logins in R-1, so this only matters as history."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 4,
+     "type": "SIM_SWAP",
+     "ts": "2026-12-10T22:03:00+06:00",
+     "received_at": "2026-12-10T22:03:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "SIM swap of C-CB1. This is the event that arms R-CB-ATO: f.mins_since_sim_swap becomes 2 minutes at seq 5."
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 50000,
+     "rail": "NPSB",
+     "device_id": "D-CB1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-CB2",
+      "bank": "City Bank",
+      "name": "Payee X-CB2",
+      "first_seen": null
+     },
+     "memo": "family support"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {}
+    },
+    "why": "Sent first in wave 0, so it is buffered until seq 5 is processed. A-CB1 was frozen by seq 5, so step 2 declines it: no rules are evaluated (matched_rules [], facts {}), no debit, balance_after stays 200000."
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-CB1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-CB1",
+      "bank": "City Bank",
+      "name": "Payee X-CB1",
+      "first_seen": null
+     },
+     "memo": "investment return"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-CB-ATO"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-CB1"
+      }
+     ],
+     "balance_after": 200000,
+     "facts": {
+      "f.mins_since_sim_swap": 2,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": null
+     }
+    },
+    "why": "Arrives second in wave 0 and fills the gap. R-CB-ATO matches on all three parts: f.mins_since_sim_swap = 22:05 - 22:03 = 2 (lte 45), counterparty.is_new = true (first_seen null), and the amount 40000 is at least 40000. It is a stop rule, so nothing else is evaluated. The matched DECLINE rule carries freeze:true, so A-CB1 is frozen and no money moves: balance_after 200000. f.out_count_10m = 0 (no earlier outgoing payment of A-CB1) and f.card_count_10m = null (a TRANSFER has no card_id, so the card key is missing)."
+   },
+   {
+    "wave": "ooo",
+    "block": 1,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 7,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 2000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {}
+    },
+    "why": "A-CB1 is frozen, so every later money-out event from it is declined at step 2 with ACCOUNT_FROZEN, before the rule engine: matched_rules [], actions [], no debit, balance_after 200000, facts {}."
+   },
+   {
+    "wave": "ooo",
+    "block": 2,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 10,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:14:00+06:00",
+     "received_at": "2026-12-10T22:14:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-CB2",
+     "geo": "Rajshahi",
+     "counterparty": {
+      "account_id": "X-CB3",
+      "bank": "City Bank",
+      "name": "Payee X-CB3",
+      "first_seen": null
+     },
+     "memo": "rent"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 120000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": null
+     }
+    },
+    "why": "Sent first in wave 2, so it waits: seq 8 is missing and seq 9 has not arrived. When seq 9 arrives the night is still missing seq 8, and after the 1500 ms gap timeout seq 8 is given up for good, so seq 9 and then seq 10 are processed in order. No rule matches: C-CB2 never had a SIM swap, so f.mins_since_sim_swap is missing and the first leaf of R-CB-ATO is false; f.out_count_10m = 0 and f.card_count_10m is null. Default APPROVE, debit 30000, A-CB2 = 120000."
+   },
+   {
+    "wave": "ooo",
+    "block": 2,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 9,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 30000,
+     "source": "ACME Ltd"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 230000,
+     "facts": {}
+    },
+    "why": "Money in is credited even into a frozen account (step 1 runs before the frozen check). A-CB1 = 200000 + 30000 = 230000. No rules are evaluated, so facts {}."
+   },
+   {
+    "wave": "ooo",
+    "block": 3,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 11,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 5000,
+     "agent_id": "AG-CB1",
+     "geo": "Rajshahi",
+     "memo": "cash for market"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 115000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 1,
+      "f.card_count_10m": null
+     }
+    },
+    "why": "Buffered until seq 10 is processed. f.out_count_10m for A-CB2 counts the one earlier outgoing payment in [22:05,22:15] (seq 10 at 22:14) -> 1, which is below the 3 of R-CB-BUST. counterparty.is_new is null because an MFS cash-out has no counterparty, and f.card_count_10m is null for the same reason as at seq 5. Default APPROVE, debit 5000, A-CB2 = 115000."
+   },
+   {
+    "wave": "ooo",
+    "block": 3,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 10,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:14:00+06:00",
+     "received_at": "2026-12-10T22:14:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-CB2",
+     "geo": "Rajshahi",
+     "counterparty": {
+      "account_id": "X-CB3",
+      "bank": "City Bank",
+      "name": "Payee X-CB3",
+      "first_seen": null
+     },
+     "memo": "rent"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 120000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": null
+     }
+    },
+    "why": "A second copy of seq 10, sent at the start of wave 3. Seq 10 was already processed in wave 2 with the same payload, so the stored response is replayed verbatim - even though nothing about it changed, and the answer is the one the night itself gave the first time. This is also the duplicate that must not be counted a second time in any feature."
+   },
+   {
+    "wave": "ooo",
+    "block": 4,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 13,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:22:00+06:00",
+     "received_at": "2026-12-10T22:22:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 1000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 114000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 2,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "Sent first in wave 4 and buffered until seq 12 (the RULES_UPDATE) has been processed, so R-2 is already in force and counterparty.confirmed_fraud joins the reported facts. f.out_count_10m for A-CB2 in [22:12,22:22] counts seq 10 (22:14) and seq 11 (22:15) -> 2, below the 3 of R-CB-BUST. counterparty.is_new and counterparty.confirmed_fraud are null (a bill payment has no counterparty). Default APPROVE, debit 1000, A-CB2 = 114000."
+   },
+   {
+    "wave": "ooo",
+    "block": 4,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 12,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "rules": {
+      "version": "R-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-CB-ATO",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer's latest SIM swap was 45 minutes ago or less, and it is a transfer to a payee this customer has never paid before, and either the amount is 40000 Taka or more or this account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-CB-SOC",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the amount is 30000 Taka or more, and it is a transfer, and the payee is one the bank's analysts have confirmed as a fraudster, decline it as a social engineering scam, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-CB-BUST",
+        "priority": 30,
+        "enabled": true,
+        "text": "If this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-CB-CARD",
+        "priority": 40,
+        "enabled": true,
+        "text": "If how many times this same card was already used for a card payment in the 10 minutes before this one is 3 or more, hold it for the analysts as card testing, and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "A complete new ruleset. R-2 keeps R-CB-ATO and adds R-CB-SOC (a transfer of at least 30000 Taka to a payee the analysts have confirmed as a fraudster -> decline as a social engineering scam, freeze, stop). From here on the reported facts also include counterparty.confirmed_fraud. A RULES_UPDATE is not a money event, so the answer is the plain ACK."
+   },
+   {
+    "wave": "ooo",
+    "block": 5,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 15,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:24:00+06:00",
+     "received_at": "2026-12-10T22:24:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 1000,
+     "biller_category": "WATER"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-CB-BUST"
+     ],
+     "actions": [],
+     "balance_after": 112000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 4,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "Buffered until seq 14 is processed. f.out_count_10m for A-CB2 in [22:14,22:24] counts seq 10, 11, 13 and 14 -> 4, so R-CB-BUST matches and holds it as mule activity; R-CB-CARD does not match (no card_id -> null -> the leaf is false). The hold is the second of this Dhaka hour, so capacity (2) is not yet exhausted and the HOLD stands. The reservation lowers the available balance by 1000: A-CB2 = 112000."
+   },
+   {
+    "wave": "ooo",
+    "block": 5,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 14,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:23:00+06:00",
+     "received_at": "2026-12-10T22:23:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-CB-BUST"
+     ],
+     "actions": [],
+     "balance_after": 113000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 3,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "f.out_count_10m for A-CB2 in [22:13,22:23] counts seq 10 (22:14), seq 11 (22:15) and seq 13 (22:22) -> 3, which is 3 or more, so R-CB-BUST matches: HOLD MULE_ACTIVITY. This is the first final HOLD of the Dhaka hour 22, so one of the two analyst slots is used. The reservation takes 1000 off the available balance: A-CB2 = 113000."
+   },
+   {
+    "wave": "ooo",
+    "block": 6,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 17,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:31:00+06:00",
+     "received_at": "2026-12-10T22:31:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 60,
+     "card_id": "K-CB1",
+     "merchant": {
+      "id": "M-CB",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "ONLINE"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 79890,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 1,
+      "f.card_count_10m": 1,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "Buffered until seq 16 is processed. f.card_count_10m for card K-CB1 in [22:21,22:31] counts seq 16 at 22:30 -> 1, below the 3 of R-CB-CARD; f.out_count_10m for A-CB3 is 1 (seq 16) -> below 3. Default APPROVE, debit 60, A-CB3 = 79890."
+   },
+   {
+    "wave": "ooo",
+    "block": 6,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 16,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 50,
+     "card_id": "K-CB1",
+     "merchant": {
+      "id": "M-CB",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "ONLINE"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 79950,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": 0,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "First card payment of the night on K-CB1: f.card_count_10m = 0 and f.out_count_10m = 0, so no rule matches. Default APPROVE, debit 50, A-CB3 = 79950."
+   },
+   {
+    "wave": "ooo",
+    "block": 7,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 19,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:33:00+06:00",
+     "received_at": "2026-12-10T22:33:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 5000,
+     "card_id": "K-CB2",
+     "merchant": {
+      "id": "M-CB",
+      "category": "ELECTRONICS",
+      "country": "BD"
+     },
+     "entry_mode": "POS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+     ],
+     "matched_rules": [
+      "R-CB-BUST"
+     ],
+     "actions": [],
+     "balance_after": 74820,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 3,
+      "f.card_count_10m": 0,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "Buffered until seq 18 is processed. f.out_count_10m for A-CB3 in [22:23,22:33] counts seq 16, 17 and 18 -> 3, so R-CB-BUST matches and holds it as mule activity; R-CB-CARD does not match because K-CB2 is a different card (f.card_count_10m = 0). But the Dhaka hour 22 already has its two holds (seq 14 and seq 15), so step 5 turns the HOLD into an APPROVE with reason_codes [HOLD_CAPACITY_EXCEEDED]; matched_rules stays [R-CB-BUST]. The approved amount is debited: A-CB3 = 74820."
+   },
+   {
+    "wave": "ooo",
+    "block": 7,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 18,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:32:00+06:00",
+     "received_at": "2026-12-10T22:32:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 70,
+     "card_id": "K-CB1",
+     "merchant": {
+      "id": "M-CB",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "ONLINE"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 79820,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 2,
+      "f.card_count_10m": 2,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "f.card_count_10m for K-CB1 in [22:22,22:32] counts seq 16 and seq 17 -> 2, and f.out_count_10m for A-CB3 is 2, so nothing matches. Default APPROVE, debit 70, A-CB3 = 79820."
+   },
+   {
+    "wave": "ooo",
+    "block": 8,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 21,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:41:00+06:00",
+     "received_at": "2026-12-10T22:41:00+06:00",
+     "ref_seq": 14,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Buffered until seq 20 is processed. Seq 14 is a HOLD and is still open, so LEGIT captures it: the reservation of 1000 becomes a final debit, the available balance stays 112000. Seq 14 is a bill payment, so there is no payee to confirm."
+   },
+   {
+    "wave": "ooo",
+    "block": 8,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 20,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:40:00+06:00",
+     "received_at": "2026-12-10T22:40:00+06:00",
+     "ref_seq": 5,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Seq 5 was decided DECLINE, not HOLD, so there is no money effect - the verdict changes nothing. But seq 5 is a transfer to X-CB1, so X-CB1 is now a confirmed fraudster for the rest of the night. That is what makes R-CB-SOC fire at seq 22."
+   },
+   {
+    "wave": "ooo",
+    "block": 9,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 23,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T23:00:00+06:00",
+     "received_at": "2026-12-10T23:00:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 700,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 112000,
+     "facts": {}
+    },
+    "why": "Buffered until seq 22 is processed. A-CB2 was frozen by seq 22, so step 2 declines this bill payment with ACCOUNT_FROZEN: no rules, no debit, balance_after 112000, facts {}."
+   },
+   {
+    "wave": "ooo",
+    "block": 9,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 22,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:50:00+06:00",
+     "received_at": "2026-12-10T22:50:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 45000,
+     "rail": "BEFTN",
+     "device_id": "D-CB2",
+     "geo": "Rajshahi",
+     "counterparty": {
+      "account_id": "X-CB1",
+      "bank": "City Bank",
+      "name": "Payee X-CB1",
+      "first_seen": null
+     },
+     "memo": "invoice"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-CB-SOC"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-CB2"
+      }
+     ],
+     "balance_after": 112000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": true
+     }
+    },
+    "why": "R-CB-ATO does not match (C-CB2 never had a SIM swap, so f.mins_since_sim_swap is missing and its leaf is false), but R-CB-SOC matches on all three parts: 45000 is at least 30000, it is a transfer, and X-CB1 was confirmed as a fraudster by the FRAUD verdict at seq 20. It stops the evaluation, the matched DECLINE rule carries freeze:true, so A-CB2 is frozen and no money moves: balance_after 112000. counterparty.confirmed_fraud is true; f.out_count_10m is 0 (no A-CB2 outgoing payment in [22:40,22:50]); f.card_count_10m is null (no card_id)."
+   },
+   {
+    "wave": "ooo",
+    "block": 10,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 25,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T23:05:00+06:00",
+     "received_at": "2026-12-10T23:05:00+06:00",
+     "ref_seq": 15,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Buffered until seq 24 is processed. Seq 15 is a HOLD and is still open (the LEGIT verdict was for seq 14, a different hold), so FRAUD releases the reservation of 1000 back to A-CB2: 112000 + 1000 = 113000. Seq 15 is a bill payment, so no payee is confirmed."
+   },
+   {
+    "wave": "ooo",
+    "block": 10,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 24,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T23:01:00+06:00",
+     "received_at": "2026-12-10T23:01:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 90000,
+     "rail": "RTGS",
+     "device_id": "D-CB3",
+     "geo": "Khulna",
+     "counterparty": {
+      "account_id": "X-CB3",
+      "bank": "City Bank",
+      "name": "Payee X-CB3",
+      "first_seen": "2026-03-01"
+     },
+     "memo": "tuition"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 74820,
+     "facts": {}
+    },
+    "why": "The available balance of A-CB3 is 74820, which is less than 90000, so step 3 declines it with INSUFFICIENT_FUNDS before the rule engine: matched_rules [], actions [], facts {}, no debit, balance_after 74820. The event is still processed and still belongs to the history."
+   },
+   {
+    "wave": "ooo",
+    "block": 11,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 27,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T23:20:00+06:00",
+     "received_at": "2026-12-10T23:20:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 15000,
+     "rail": "NPSB",
+     "device_id": "D-CB3",
+     "geo": "Khulna",
+     "counterparty": {
+      "account_id": "X-CB4",
+      "bank": "City Bank",
+      "name": "Payee X-CB4",
+      "first_seen": null
+     },
+     "memo": "books"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 59520,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": true,
+      "f.out_count_10m": 1,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": false
+     }
+    },
+    "why": "Buffered until seq 26 is processed. Nothing matches: C-CB3 never had a SIM swap, 15000 is below the 30000 of R-CB-SOC, X-CB4 is not a confirmed fraudster, f.out_count_10m is 0 and f.card_count_10m is null. Default APPROVE, debit 15000, A-CB3 = 74520 - 15000 = 59520. | auditor fix: f.out_count_10m 0 -> 1: window [23:10:00,23:20:00] includes seq26 at exactly 23:10:00 (RL §1.6.4, both ends included); decision unchanged."
+   },
+   {
+    "wave": "ooo",
+    "block": 11,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 26,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T23:10:00+06:00",
+     "received_at": "2026-12-10T23:10:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 300,
+     "biller_category": "WATER"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 74520,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 1,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "f.out_count_10m for A-CB3 in [23:00,23:10] counts seq 24 at 23:01 - it was declined for insufficient funds but it was still processed and is part of the history, whatever its decision - so 1, below 3. The current event does not count. Default APPROVE, debit 300, A-CB3 = 74520."
+   },
+   {
+    "wave": "ooo",
+    "block": 12,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 29,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T23:31:00+06:00",
+     "received_at": "2026-12-10T23:31:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 4000,
+     "agent_id": "AG-CB2",
+     "geo": "Khulna",
+     "memo": "night market"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 55520,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "Buffered until seq 28 (a failed login of C-CB2, which is not an outgoing payment) is processed. f.out_count_10m for A-CB3 in [23:21,23:31] is 0, so R-CB-BUST does not match; R-CB-SOC does not match because an MFS cash-out is not a transfer (and 4000 is below 30000). Default APPROVE, debit 4000, A-CB3 = 59520 - 4000 = 55520."
+   },
+   {
+    "wave": "ooo",
+    "block": 12,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 28,
+     "type": "LOGIN",
+     "ts": "2026-12-10T23:30:00+06:00",
+     "received_at": "2026-12-10T23:30:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "device_id": "D-CB2",
+     "geo": "Rajshahi",
+     "success": false
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "A failed login for C-CB2. A non-money event always answers the plain ACK and never reports facts."
+   },
+   {
+    "wave": "ooo",
+    "block": 13,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 31,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T23:50:00+06:00",
+     "received_at": "2026-12-10T23:50:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 100,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 100420,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 0,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "Buffered until seq 30 (the incoming remittance) is processed. f.out_count_10m for A-CB3 in [23:40,23:50] is 0: the remittance of seq 30 is money coming in, not one of the four outgoing payment kinds. Default APPROVE, debit 100, A-CB3 = 100520 - 100 = 100420."
+   },
+   {
+    "wave": "ooo",
+    "block": 13,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 30,
+     "type": "REMITTANCE_IN",
+     "ts": "2026-12-10T23:40:00+06:00",
+     "received_at": "2026-12-10T23:40:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 45000,
+     "source_country": "SAU"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 100520,
+     "facts": {}
+    },
+    "why": "Money in: credited without asking any rule, so facts {}. A-CB3 = 55520 + 45000 = 100520."
+   },
+   {
+    "wave": "ooo",
+    "block": 14,
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 32,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T00:00:00+06:00",
+     "received_at": "2026-12-11T00:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "The plain ACK. It arrives before seq 33 and is buffered, so the night keeps its ordering: 31, 32, 33. | auditor fix: dropped seq33 (BILL_PAY at 00:05 after SESSION_END seq32): events after seq N are not defined by the spec (PS §6: seq N is SESSION_END); wave 14 order [33,32] -> [32]."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 50000,
+     "rail": "NPSB",
+     "device_id": "D-CB1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-CB2",
+      "bank": "City Bank",
+      "name": "Payee X-CB2",
+      "first_seen": null
+     },
+     "memo": "family support"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {}
+    },
+    "why": "A duplicate of the already processed seq 6 with the same payload: the stored answer is repeated exactly, the money is not touched a second time and A-CB1 stays at 230000."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 13,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:22:00+06:00",
+     "received_at": "2026-12-10T22:22:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-CB2",
+     "amount": 1000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 114000,
+     "facts": {
+      "f.mins_since_sim_swap": null,
+      "counterparty.is_new": null,
+      "f.out_count_10m": 2,
+      "f.card_count_10m": null,
+      "counterparty.confirmed_fraud": null
+     }
+    },
+    "why": "A duplicate of seq 13. The ruleset changed (R-2 is in force) and the night has moved on, but a duplicate must repeat the answer the night gave that seq the first time - balance_after 114000 and the facts as they were, not the balance of the night now."
+   },
+   {
+    "wave": "late",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 8,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 3000,
+     "agent_id": "AG-CB1",
+     "geo": "Dhaka",
+     "memo": "late copy"
+    },
+    "status": 409,
+    "body": {
+     "error": "STALE_SEQ"
+    },
+    "why": "The lost seq 8, arriving late. The night moved past it after the 1500 ms gap timeout, so it is stale: 409 STALE_SEQ, it is not stored and it has no money effect."
+   },
+   {
+    "wave": "late",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 8,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:01+06:00",
+     "customer": {
+      "id": "C-CB1",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 1,
+      "avg_monthly_out": 50000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-CB1",
+     "amount": 3500,
+     "agent_id": "AG-CB1",
+     "geo": "Dhaka",
+     "memo": "late copy"
+    },
+    "status": 409,
+    "body": {
+     "error": "STALE_SEQ"
+    },
+    "why": "A second late copy of seq 8 with a different amount. Seq 8 was given up, so it is still stale rather than a payload mismatch: the sequencing check comes after validation and after the seq has been given up. 409 STALE_SEQ, no state change."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 24,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T23:01:00+06:00",
+     "received_at": "2026-12-10T23:01:00+06:00",
+     "customer": {
+      "id": "C-CB3",
+      "segment": "STUDENT",
+      "age_band": "18-25",
+      "account_age_days": 300,
+      "last_active_days": 40,
+      "avg_monthly_out": 8000,
+      "home_geo": "Khulna"
+     },
+     "account_id": "A-CB3",
+     "amount": 80000,
+     "rail": "RTGS",
+     "device_id": "D-CB3",
+     "geo": "Khulna",
+     "counterparty": {
+      "account_id": "X-CB3",
+      "bank": "City Bank",
+      "name": "Payee X-CB3",
+      "first_seen": "2026-03-01"
+     },
+     "memo": "tuition"
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    },
+    "why": "Sent last in wave 14, long after seq 24 was processed in wave 10. This copy carries a different amount (80000 instead of 90000), and the night already holds seq 24 with a different payload, so it is 409 PAYLOAD_MISMATCH: nothing is stored, no money moves and A-CB3 stays at 100420. | auditor fix: was tagged ooo block 14 but not in waves[14].order, so verify.py might never send it -> plain seq delivery (still 409: seq24 already processed with amount 90000)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-chaos-b-1",
+     "seq": 28,
+     "type": "LOGIN",
+     "ts": "2026-12-10T23:30:00+06:00",
+     "received_at": "2026-12-10T23:30:00+06:00",
+     "customer": {
+      "id": "C-CB2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 3,
+      "avg_monthly_out": 30000,
+      "home_geo": "Rajshahi"
+     },
+     "device_id": "D-CB2",
+     "geo": "Rajshahi"
+    },
+    "status": 400,
+    "body": {
+     "error": "MISSING_FIELD"
+    },
+    "why": "The success field of a LOGIN is required, and it is absent. The event is rejected with 400 MISSING_FIELD: it changes no state, it is not stored and it takes no seq turn, so the night simply carries on and seq 29 still follows seq 28. Validation comes before any sequencing check."
+   }
+  ]
+ }
+]

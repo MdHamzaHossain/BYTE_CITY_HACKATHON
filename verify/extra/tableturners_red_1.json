@@ -1,0 +1,986 @@
+{
+ "cases": [
+  {
+   "name": "red-T25-reset-method",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the customer\\'s password was last reset by \"CALL_CENTER\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to f.last_reset_method eq.",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T25",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the customer's password was last reset by \"CALL_CENTER\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-t25-reset-method"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "PASSWORD_RESET",
+      "ts": "2026-12-10T22:00:00+06:00",
+      "received_at": "2026-12-10T22:00:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "device_id": "D-1",
+      "method": "CALL_CENTER",
+      "session_id": "red-replay-t25-reset-method"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "CALL_CENTER."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 3,
+      "type": "BILL_PAY",
+      "ts": "2026-12-10T22:01:00+06:00",
+      "received_at": "2026-12-10T22:01:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "biller_category": "GAS",
+      "session_id": "red-replay-t25-reset-method"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T25"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {
+       "f.last_reset_method": "CALL_CENTER"
+      }
+     },
+     "why": "latest CALL_CENTER."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 4,
+      "type": "PASSWORD_RESET",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "device_id": "D-1",
+      "method": "SMS_OTP",
+      "session_id": "red-replay-t25-reset-method"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SMS_OTP."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 5,
+      "type": "BILL_PAY",
+      "ts": "2026-12-10T22:03:00+06:00",
+      "received_at": "2026-12-10T22:03:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "biller_category": "GAS",
+      "session_id": "red-replay-t25-reset-method"
+     },
+     "status": 200,
+     "body": {
+      "decision": "APPROVE",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 999800,
+      "facts": {
+       "f.last_reset_method": "SMS_OTP"
+      }
+     },
+     "why": "latest SMS_OTP."
+    }
+   ]
+  },
+  {
+   "name": "red-X-reset-c-done-by",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the customer\\'s latest password reset was done by \"CALL_CENTER\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to f.last_reset_method eq ('done by').",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the customer's latest password reset was done by \"CALL_CENTER\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-reset-c-done-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "PASSWORD_RESET",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "device_id": "D-1",
+      "method": "CALL_CENTER",
+      "session_id": "red-replay-x-reset-c-done-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "setup."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 3,
+      "type": "BILL_PAY",
+      "ts": "2026-12-10T22:03:00+06:00",
+      "received_at": "2026-12-10T22:03:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "biller_category": "GAS",
+      "session_id": "red-replay-x-reset-c-done-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {
+       "f.last_reset_method": "CALL_CENTER"
+      }
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  },
+  {
+   "name": "red-X-reset-e-outcome-first",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'Hold it for the analysts as an account takeover and keep checking the rest if the customer\\'s password was last reset by \"CALL_CENTER\".' should compile to f.last_reset_method eq, outcome first (same words as T25).",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "Hold it for the analysts as an account takeover and keep checking the rest if the customer's password was last reset by \"CALL_CENTER\"."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-reset-e-outcome-first"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "PASSWORD_RESET",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "device_id": "D-1",
+      "method": "CALL_CENTER",
+      "session_id": "red-replay-x-reset-e-outcome-first"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "setup."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 3,
+      "type": "BILL_PAY",
+      "ts": "2026-12-10T22:03:00+06:00",
+      "received_at": "2026-12-10T22:03:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "biller_category": "GAS",
+      "session_id": "red-replay-x-reset-e-outcome-first"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {
+       "f.last_reset_method": "CALL_CENTER"
+      }
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  },
+  {
+   "name": "red-X-agent-by",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the cash is paid out by the MFS agent \"AG-7\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to event.agent_id eq.",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the cash is paid out by the MFS agent \"AG-7\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-agent-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "MFS_CASHOUT",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "agent_id": "AG-7",
+      "geo": "Dhaka",
+      "session_id": "red-replay-x-agent-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {}
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  },
+  {
+   "name": "red-X-merchant-at",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the card is used at the merchant \"M-66\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to event.merchant.id eq.",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the card is used at the merchant \"M-66\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-merchant-at"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "CARD_TXN",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "card_id": "K-1",
+      "merchant": {
+       "id": "M-66",
+       "category": "GROCERY",
+       "country": "BD"
+      },
+      "entry_mode": "POS",
+      "session_id": "red-replay-x-merchant-at"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {}
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  },
+  {
+   "name": "red-X-device-from",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the transfer is made from the device \"D-9\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to event.device_id eq.",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the transfer is made from the device \"D-9\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-device-from"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "TRANSFER",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "rail": "NPSB",
+      "device_id": "D-9",
+      "geo": "Dhaka",
+      "counterparty": {
+       "account_id": "X-1",
+       "bank": "City Bank",
+       "name": "Payee",
+       "first_seen": null
+      },
+      "session_id": "red-replay-x-device-from"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {}
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  },
+  {
+   "name": "red-X-biller-paid-to",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the bill is paid to the biller category \"WATER\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to event.biller_category eq ('paid to').",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the bill is paid to the biller category \"WATER\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-source-salary-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "BILL_PAY",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "biller_category": "WATER",
+      "session_id": "red-replay-x-source-salary-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {}
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  },
+  {
+   "name": "red-X-new-device-by",
+   "kind": "night",
+   "rewrite_session": true,
+   "waves": [],
+   "ignore": [
+    "explanation"
+   ],
+   "why": "Confirmed parser miss (reproduced twice on the live API 2026-12-10): equality against a quoted value phrased with a verb/preposition. Rule: 'If the customer\\'s latest device change moved the account to the device \"D-NEW\", hold it for the analysts as an account takeover and keep checking the rest.' should compile to f.new_device eq ('moved … to').",
+   "deliveries": [
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 1,
+      "type": "SESSION_START",
+      "ts": "2026-12-10T21:59:00+06:00",
+      "received_at": "2026-12-10T21:59:00+06:00",
+      "config": {
+       "night_start": "2026-12-10T21:59:00+06:00",
+       "night_end": "2026-12-11T06:00:00+06:00",
+       "hold_capacity_per_hour": 100,
+       "gap_timeout_ms": 1500,
+       "accounts": [
+        {
+         "account_id": "A-1",
+         "customer_id": "C-1",
+         "balance": 1000000
+        }
+       ],
+       "rules": {
+        "version": "RED-1",
+        "default": {
+         "decision": "APPROVE",
+         "reason": "NONE"
+        },
+        "rules": [
+         {
+          "id": "T",
+          "priority": 10,
+          "enabled": true,
+          "text": "If the customer's latest device change moved the account to the device \"D-NEW\", hold it for the analysts as an account takeover and keep checking the rest."
+         }
+        ]
+       }
+      },
+      "session_id": "red-replay-x-new-device-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "SESSION_START -> plain ACK."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 2,
+      "type": "DEVICE_CHANGE",
+      "ts": "2026-12-10T22:02:00+06:00",
+      "received_at": "2026-12-10T22:02:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "old_device_id": "D-1",
+      "new_device_id": "D-NEW",
+      "session_id": "red-replay-x-new-device-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "ACK",
+      "reason_codes": [
+       "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+     },
+     "why": "setup."
+    },
+    {
+     "wave": "seq",
+     "event": {
+      "seq": 3,
+      "type": "BILL_PAY",
+      "ts": "2026-12-10T22:03:00+06:00",
+      "received_at": "2026-12-10T22:03:00+06:00",
+      "customer": {
+       "id": "C-1",
+       "segment": "SALARIED",
+       "age_band": "26-35",
+       "account_age_days": 900,
+       "last_active_days": 1,
+       "avg_monthly_out": 20000,
+       "home_geo": "Dhaka"
+      },
+      "account_id": "A-1",
+      "amount": 100,
+      "biller_category": "GAS",
+      "session_id": "red-replay-x-new-device-by"
+     },
+     "status": 200,
+     "body": {
+      "decision": "HOLD",
+      "reason_codes": [
+       "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+       "T"
+      ],
+      "actions": [],
+      "balance_after": 999900,
+      "facts": {
+       "f.new_device": "D-NEW"
+      }
+     },
+     "why": "should match -> HOLD."
+    }
+   ]
+  }
+ ]
+}

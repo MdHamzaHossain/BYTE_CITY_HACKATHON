@@ -461,6 +461,10 @@ class Leaf:
         m = re.search(r"\b(?:made|done|sent|happened|paid)\s+(?:in|at|from)\s+(⟦q\d+⟧)\s*$", t)
         if m:  # "this event was made in "Dhaka""
             return "eq", self.value_of(m.group(1)), t[:m.start()] + " made in " + t[m.end():]
+        quoted = re.findall(r"(?:the\s+string\s+)?⟦q\d+⟧", t)
+        if len(quoted) == 1:  # a quoted value with no comparison word: "used at the merchant "M-66""
+            m = re.search(r"(?:the\s+string\s+)?⟦q\d+⟧", t)
+            return "eq", self.value_of(m.group(0)), t[:m.start()] + " " + t[m.end():]
         return None, None, t
 
     # ---- facts
@@ -510,6 +514,8 @@ class Leaf:
             return None
         want = {"types": types, "window": self.window}
         recent = re.search(r"latest|\blast\b|previous|earlier|most\s+recent|before\s+this", d)
+        if "PASSWORD_RESET" in types and re.search(r"\b(?:done|made|carried\s+out|reset)\s+(?:by|through|via|using)\b", d):
+            d = d + " method"
         if re.search(r"\bmemo\b|\bnote\b|\bmessage\b|\breference\b", d):
             if not recent:
                 return None  # the current event's own memo
