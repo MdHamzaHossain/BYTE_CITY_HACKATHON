@@ -34,7 +34,7 @@ async def run_events(events, fixture=None):
             nights[event["session_id"]] = night_mod.Night(event["session_id"], event["config"])
         out[event["seq"]] = await nights[event["session_id"]].submit(event)
     for n in nights.values():
-        check("ledger audit", {}, n.audit())
+        check("ledger audit", {}, n.audit_at_end if hasattr(n, "audit_at_end") else n.audit())
     return out
 
 

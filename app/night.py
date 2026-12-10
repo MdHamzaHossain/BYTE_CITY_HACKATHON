@@ -125,9 +125,11 @@ class Night:
             result = 200, ACK
         self.history.append(event)
         if etype == "SESSION_END":
-            problems = self.audit()
+            problems = self.audit_at_end = self.audit()
             if problems:
                 log.error("ledger audit failed in %s: %s", self.session_id, problems)
+            # Nothing after SESSION_END reads history or the ledger; stored answers stay for duplicates.
+            self.history, self.money, self.holds_used = [], {}, {}
         return result
 
     def audit(self):
