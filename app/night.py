@@ -36,6 +36,7 @@ class Night:
         self.hold_capacity = config["hold_capacity_per_hour"]
         self.accounts = {a["account_id"]: Account(a["balance"], a["customer_id"])
                          for a in config["accounts"]}
+        self.opening = {a["account_id"]: a["balance"] for a in config["accounts"]}
         self.ruleset = rules.Ruleset()
         # sequencing
         self.next_seq = 1
@@ -123,7 +124,28 @@ class Night:
         else:
             result = 200, ACK
         self.history.append(event)
+        if etype == "SESSION_END":
+            problems = self.audit()
+            if problems:
+                log.error("ledger audit failed in %s: %s", self.session_id, problems)
         return result
+
+    def audit(self):
+        """Recompute every balance from the stored decisions (winning-team §3)."""
+        expected = dict(self.opening)
+        for record in self.money.values():
+            e, decision, hold = record["event"], record["decision"], record["hold_open"]
+            if e["type"] in MONEY_IN:
+                expected[e["account_id"]] += e["amount"]
+                continue
+            released = record.get("released", False)
+            if decision == "APPROVE" or (decision == "HOLD" and not released):
+                expected[e["account_id"]] -= e["amount"]
+            internal = e["type"] == "TRANSFER" and e["rail"] == "INTERNAL"
+            if internal and (decision == "APPROVE" or record.get("captured")):
+                expected[e["counterparty"]["account_id"]] += e["amount"]
+        return {a: (expected[a], acc.available) for a, acc in self.accounts.items()
+                if expected[a] != acc.available}
 
     def _fallback(self, event):
         if event["type"] in MONEY_OUT or event["type"] in MONEY_IN:
@@ -187,8 +209,10 @@ class Night:
         if record["hold_open"]:
             record["hold_open"] = False
             if event["verdict"] == "FRAUD":
+                record["released"] = True
                 self.accounts[target["account_id"]].available += target["amount"]
             else:
+                record["captured"] = True
                 self._credit_internal(target)
         if event["verdict"] == "FRAUD" and target["type"] == "TRANSFER":
             self.fraud_payees.add(target["counterparty"]["account_id"])
