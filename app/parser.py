@@ -102,8 +102,12 @@ class Cond:
                    " excludingthisone ", s)
         s = re.sub(r",?\s*\b(?:including|counting|together\s+with|as\s+well\s+as|plus)\s+"
                    r"(?:this|the\s+current)(?:\s+(?:one|event|payment|transfer|cash-?\s?out|card\s+payment))?"
-                   r"(?:\s+(?:itself|too|as\s+well))?\s*,?|,?\s*\bthis\s+(?:one|event|payment)\s+"
-                   r"(?:included|counted|also\s+counts|counts\s+too)\s*,?", " includingthisone ", s)
+                   r"(?:\s+(?:itself|too|as\s+well))?\s*,?|,?\s*\b(?:with\s+)?this\s+(?:one|event|payment|transfer|"
+                   r"cash-?\s?out|card\s+payment|bill\s+payment|login)\s+(?:included|counted|also\s+counted|"
+                   r"also\s+counts|counts\s+too|counting)\s*,?", " includingthisone ", s)
+        s = re.sub(r",?\s*\b(?:rounded\s+down|whole\s+minutes\s+rounded\s+down|both\s+ends\s+(?:of\s+the\s+window\s+)?"
+                   r"included|counted\s+on\s+a\s+calendar\s+in\s+dhaka|on\s+a\s+calendar\s+in\s+dhaka|"
+                   r"by\s+the\s+dhaka\s+clock)\b\s*,?", " ", s)
         s = re.sub(r"\s+or\s+(?:more|greater|higher|older|above)\b", " ormore", s)
         s = re.sub(r"\s+or\s+(?:less|fewer|lower|younger|below)\b", " orless", s)
         s = re.sub(r"\(([^()]*)\)", self._paren, s)
@@ -169,7 +173,27 @@ TOKEN_RE = re.compile(
 )
 
 
+ASIDE_RE = re.compile(r"(?:includingthisone|excludingthisone|that\s+is|i\.e\.|in\s+other\s+words|"
+                      r"(?:counted|measured|computed)\s+\w+(?:\s+\w+){0,4}|rounded\s+\w+)")
+
+
+def _merge_asides(tokens):
+    out = []
+    for tok in tokens:
+        if tok[0] == "LEAF" and ASIDE_RE.fullmatch(tok[1]) and len(out) >= 2 \
+                and out[-1][0] == "SEP" and out[-2][0] == "LEAF":
+            out.pop()
+            out[-1] = ("LEAF", out[-1][1] + " " + tok[1])
+            continue
+        out.append(tok)
+    return out
+
+
 def _tokens(s):
+    return _merge_asides(_raw_tokens(s))
+
+
+def _raw_tokens(s):
     out, pos = [], 0
     for m in TOKEN_RE.finditer(s):
         text = s[pos:m.start()].strip()
@@ -345,7 +369,7 @@ class Leaf:
             values = [self.value_of(v) for v in self.cond.lists[int(m.group(2))]]
             return op, values, t[:m.start()] + t[m.end():]
         m = re.search(r"\b(?:is|are|was|were)\s+(?:not\s+equal\s+to|something\s+other\s+than|"
-                      r"different\s+from|other\s+than)\s+" + V, t)
+                      r"different\s+from|other\s+than)\s+(?:an?\s+)?" + V[:-1] + "|" + ENUM_WORDS + ")", t)
         if m:
             return "neq", self.value_of(m.group(1)), t[:m.start()] + t[m.end():]
         m = re.search(V + r"((?:\s+(?!ormore\b|orless\b)[\w%'/-]+){0,3}?)\s+or(more|less)\b", t)
@@ -597,6 +621,8 @@ class Leaf:
                 return fact, "eq" if op in (None, "gte", "eq") else op, band
         if isinstance(value, str) and value in self.strings:
             return fact, op or "eq", value
+        if isinstance(value, str):
+            value = enum_of(value)
         code = enum_of(d if value is None or not isinstance(value, str) else value)
         if op in (None, "eq") and isinstance(code, str):
             return fact, "eq", code
