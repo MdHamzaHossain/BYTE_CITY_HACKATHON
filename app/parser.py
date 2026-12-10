@@ -129,6 +129,10 @@ class Cond:
         s = re.sub(r"\bon\s+top\s+of\s+(?:both\s+of\s+|all\s+of\s+)?(?:those|these|that|them|this)"
                    r"(?:\s+(?:two|three))?\s*,?", " ", s)
         s = re.sub(r"\bas\s+well\s+as\b|\band\s+also\b|\bplus\b", " and ", s)
+        # verb forms of event-type lists: "logged in or made transfers" -> "logins/transfers"
+        s = re.sub(r"\b(?:logged\s+in|made\s+logins?)\s+(?:or|and)\s+(?:made\s+|did\s+)?transfers?\b|"
+                   r"\btransferred\s+(?:or|and)\s+logged\s+in\b|\bmade\s+transfers?\s+(?:or|and)\s+logged\s+in\b",
+                   " logins/transfers ", s)
         s = re.sub(_TYPE + r"(?:\s*(?:,|,?\s+or|,?\s+and)\s+(?:an?\s+)?" + _TYPE + r")+",
                    lambda m: re.sub(r"\s*(?:,|\bor\b|\band\b)\s*", "/", m.group(0)), s)
         self.t = s
@@ -183,6 +187,7 @@ TOKEN_RE = re.compile(
 )
 
 
+WINDOW_HEAD_RE = re.compile(r"(?:in|within|during|over)\s+the\s+(?:last\s+|past\s+)?\d+\s+(?:minutes?|hours?)\b")
 ASIDE_RE = re.compile(r"(?:includingthisone|excludingthisone|that\s+is|i\.e\.|in\s+other\s+words|"
                       r"(?:counted|measured|computed)\s+\w+(?:\s+\w+){0,4}|rounded\s+\w+)")
 
@@ -190,7 +195,7 @@ ASIDE_RE = re.compile(r"(?:includingthisone|excludingthisone|that\s+is|i\.e\.|in
 def _merge_asides(tokens):
     out = []
     for tok in tokens:
-        if tok[0] == "LEAF" and ASIDE_RE.fullmatch(tok[1]) and len(out) >= 2 \
+        if tok[0] == "LEAF" and (ASIDE_RE.fullmatch(tok[1]) or WINDOW_HEAD_RE.match(tok[1])) and len(out) >= 2 \
                 and out[-1][0] == "SEP" and out[-2][0] == "LEAF":
             out.pop()
             out[-1] = ("LEAF", out[-1][1] + " " + tok[1])

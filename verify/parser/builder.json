@@ -779,5 +779,39 @@
    "stop": false
   },
   "why": "regression: asides with and without surrounding commas (teammate M3)"
+ },
+ {
+  "text": "Hold it for the analysts as mule activity and keep checking the rest if the number of different customers who logged in or made transfers on the same device in the 60 minutes before this event is 3 or more.",
+  "expect": {
+   "when": {
+    "fact": "f.dev_people_60m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "regression: verb-form type list (teammate B4)"
+ },
+ {
+  "text": "Hold it for the analysts as mule activity and keep checking the rest if the total amount of earlier transfers from the same account to payees the customer had never paid before, in the 90 minutes before this one is 5000 or more.",
+  "expect": {
+   "when": {
+    "fact": "f.out_new_sum_90m",
+    "op": "gte",
+    "value": 5000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "regression: comma before the window phrase (teammate B3)"
  }
 ]
