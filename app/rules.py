@@ -69,6 +69,8 @@ def evaluate(ruleset, ctx):
     decision = max((r["then"]["decision"] for r in matched), key=SEVERITY.__getitem__)
     reasons = []
     for rule in matched:
+        if rule["then"]["decision"] != decision:
+            continue  # organizers: reasons only from matched rules with the winning decision
         reason = rule["then"]["reason"]
         if reason != "NONE" and reason not in reasons:
             reasons.append(reason)

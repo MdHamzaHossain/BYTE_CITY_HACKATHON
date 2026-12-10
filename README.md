@@ -38,7 +38,7 @@ curl http://localhost:8000/health
 
 How a night is handled:
 - **Ordering:** events are put back in seq order. Out-of-order events wait. A missing seq is given up after the gap timeout, and late copies get `STALE_SEQ`. A duplicate replays its first answer exactly.
-- **Money pipeline:** credit money in, then check freeze and funds, then evaluate the rules (most severe decision wins, reasons merged in rule order), then check the hourly hold limit, then apply freeze and the money effect. Analyst verdicts release or capture holds, and a FRAUD verdict marks the payee.
+- **Money pipeline:** credit money in, then check freeze and funds, then evaluate the rules (strictest decision wins: DECLINE > HOLD > APPROVE; reasons come from the matched rules with that decision, in rule order), then check the hourly hold limit, then apply freeze and the money effect. Analyst verdicts release or capture holds, and a FRAUD verdict marks the payee.
 - **Rules:** English rule texts are compiled once per SESSION_START / RULES_UPDATE. A condition the parser can't read becomes a fact the keyword table doesn't define, so it reads as missing and the rule never matches by accident.
 - **Facts:** every fact or feature read by an enabled rule is reported, `null` when missing.
 

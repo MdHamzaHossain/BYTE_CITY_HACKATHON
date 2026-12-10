@@ -187,7 +187,8 @@ def combination():
         {**compiled(leaf("event.amount", "gt", 0), "APPROVE", "NONE"), "id": "r4"},
     ])
     ctx = {"event": {"type": "TRANSFER", "amount": 5}, "night": None, "available": 9}
-    check("combine", ("DECLINE", ["MULE_ACTIVITY", "ACCOUNT_TAKEOVER"], ["r1", "r2", "r3", "r4"], True, {}),
+    # organizers: reason_codes only from matched rules with the winning decision
+    check("combine", ("DECLINE", ["ACCOUNT_TAKEOVER"], ["r1", "r2", "r3", "r4"], True, {}),
           rules.evaluate(rs, ctx))
     rs.rules[0]["stop"] = True
     check("stop on match", ("HOLD", ["MULE_ACTIVITY"], ["r1"], False, {}), rules.evaluate(rs, ctx))
