@@ -47,7 +47,7 @@
          "id": "Z",
          "priority": 20,
          "enabled": true,
-         "text": "Decline it as an account takeover and keep checking the rest if any one of these is true: the number of times the customer failed to log in in the 20 minutes before this event is 1000000 or more, the number of times the customer failed to log in in the 25 minutes before this event is 1000000 or more, the number of times the customer failed to log in in the 30 minutes before this event is 1000000 or more, the number of times the customer failed to log in in the 45 minutes before this event is 1000000 or more, the number of times the customer failed to log in in the 60 minutes before this event is 1000000 or more, the number of whole minutes since the customer's latest failed login is 1000000 or more, the number of whole minutes since the customer's latest successful login is 1000000 or more, the number of different devices the customer logged in from in the 60 minutes before this event is 1000000 or more, the number of earlier failed logins on the same device in the 30 minutes before this event is 1000000 or more, the number of different customers who logged in or made transfers on the same device in the 60 minutes before this event is 1000000 or more, the number of earlier transfers or MFS cash-outs of 10000 Taka or more made on the same device in the 60 minutes before this event is 1000000 or more, the number of whole minutes since the customer's latest device change is 1000000 or more, the new device of the customer's latest device change is equal to \"zzz\", the number of whole minutes since the customer's latest password reset is 1000000 or more, or the method of the customer's latest password reset is equal to \"zzz\"."
+         "text": "Decline it as an account takeover and keep checking the rest if any one of these is true: the number of earlier logins of the same customer whose success is false, whose time is in the 20 minutes before this event, both ends of the window included, not counting this event is 1000000 or more, the number of times the customer failed to log in in the 25 minutes before this event is 1000000 or more, the number of earlier logins of the same customer whose success is false, whose time is in the 30 minutes before this event, both ends of the window included, not counting this event is 1000000 or more, how many times the customer already failed to log in during the 45 minutes before this one is 1000000 or more, the number of earlier logins of the same customer whose success is false, whose time is in the 60 minutes before this event, both ends of the window included, not counting this event is 1000000 or more, the number of whole minutes since the customer's latest failed login is 1000000 or more, the whole minutes, rounded down, from the latest earlier login of the same customer whose success is true to this event is 1000000 or more, the number of different devices the customer logged in from in the 60 minutes before this event is 1000000 or more, the number of earlier logins of the same device whose success is false, whose time is in the 30 minutes before this event, both ends of the window included, not counting this event is 1000000 or more, how many different customers already logged in or made transfers on this same device in the 60 minutes before this one is 1000000 or more, the number of earlier transfers or MFS cash-outs of the same device whose amount is 10000 Taka or more, whose time is in the 60 minutes before this event, both ends of the window included, not counting this event is 1000000 or more, the number of whole minutes since the customer's latest device change is 1000000 or more, the new device of the latest earlier device change of the same customer is equal to \"zzz\", the whole minutes, rounded down, from the latest earlier password reset of the same customer to this event is 1000000 or more, or the method the customer's password was last reset by is equal to \"zzz\"."
         }
        ]
       }
@@ -934,13 +934,13 @@
          "id": "M",
          "priority": 10,
          "enabled": true,
-         "text": "If the number of different sending accounts that made transfers to the same payee account in the 30 minutes before this one, this transfer included, is 4 or more, hold it for the analysts as mule activity and keep checking the rest."
+         "text": "If the number of different sending accounts among the earlier transfers to the same payee account whose time is in the 30 minutes before this event (both ends of the window included), with this transfer also counting, is 4 or more, hold it for the analysts as mule activity and keep checking the rest."
         },
         {
          "id": "Z",
          "priority": 20,
          "enabled": true,
-         "text": "Decline it as an account takeover and keep checking the rest if any one of these is true: the number of different sending accounts that made transfers to the same payee account in the 15 minutes before this one, this transfer included is 1000000 or more, the number of different sending accounts that made transfers to the same payee account in the 60 minutes before this one, this transfer included is 1000000 or more, the number of different sending accounts that made transfers to the same payee account in the 60 minutes before this one, not counting this one is 1000000 or more, or the number of whole minutes since this customer last added this payee as a beneficiary is 1000000 or more."
+         "text": "Decline it as an account takeover and keep checking the rest if any one of these is true: the number of different sending accounts that made transfers to the same payee account in the 15 minutes before this one, this transfer included is 1000000 or more, the number of different sending accounts among the earlier transfers to the same payee account whose time is in the 60 minutes before this event, both ends of the window included, with this transfer also counting is 1000000 or more, how many different accounts already sent transfers to this payee in the 60 minutes before this one, not counting this one is 1000000 or more, or the full minutes that had passed, when this event happened, since this customer last added this payee as a beneficiary is 1000000 or more."
         }
        ]
       }
@@ -1469,6 +1469,343 @@
      "type": "SESSION_END",
      "ts": "2026-12-10T15:20:00+06:00",
      "received_at": "2026-12-10T15:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "night": "tt-B6-unlisted-device-id",
+  "path": "main",
+  "waves": [],
+  "why": "An unlisted extra device_id on MFS_CASHOUT / CARD_TXN / BILL_PAY is ignored (problem 7.2): device features are null on those events and a past big cash-out never counts toward f.dev_big_60m.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T15:59:00+06:00",
+     "received_at": "2026-12-10T15:59:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T15:59:00+06:00",
+      "night_end": "2026-12-11T03:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-6",
+        "customer_id": "C-6",
+        "balance": 200000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "B",
+         "priority": 10,
+         "enabled": true,
+         "text": "If this device was already used for 1 or more transfers or MFS cash-outs of 10000 Taka or more in the 60 minutes before this one, decline it as mule activity and keep checking the rest."
+        },
+        {
+         "id": "Z",
+         "priority": 20,
+         "enabled": true,
+         "text": "Decline it as an account takeover and keep checking the rest if any one of these is true: the number of earlier logins of the same device whose success is false, whose time is in the 30 minutes before this event, both ends of the window included, not counting this event is 1000000 or more, or how many different customers already logged in or made transfers on this same device in the 60 minutes before this one is 1000000 or more."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "B = f.dev_big_60m gte 1 DECLINE (only matches if the unlisted field leaks); Z reads dev_fail_30m and dev_people_60m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 2,
+     "type": "LOGIN",
+     "ts": "2026-12-10T16:00:00+06:00",
+     "received_at": "2026-12-10T16:00:00+06:00",
+     "customer": {
+      "id": "C-6",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "device_id": "D-6",
+     "geo": "Dhaka",
+     "success": false
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Failed login on D-6 (device_id is a listed LOGIN field)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 3,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T16:01:00+06:00",
+     "received_at": "2026-12-10T16:01:00+06:00",
+     "customer": {
+      "id": "C-6",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-6",
+     "amount": 50000,
+     "agent_id": "AG-6",
+     "geo": "Dhaka",
+     "device_id": "D-6"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 150000,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.dev_fail_30m": null,
+      "f.dev_people_60m": null
+     },
+     "explanation": ""
+    },
+    "why": "device_id isn't a listed MFS_CASHOUT field, so it's stripped: current event has no device key, all 3 device features are null and B is false."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 4,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T16:02:00+06:00",
+     "received_at": "2026-12-10T16:02:00+06:00",
+     "customer": {
+      "id": "C-6",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-6",
+     "amount": 20000,
+     "card_id": "K-6",
+     "merchant": {
+      "id": "M-6",
+      "category": "ELECTRONICS",
+      "country": "BD"
+     },
+     "entry_mode": "ONLINE",
+     "device_id": "D-6"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 130000,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.dev_fail_30m": null,
+      "f.dev_people_60m": null
+     },
+     "explanation": ""
+    },
+    "why": "Same for a card payment with an extra device_id: null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T16:03:00+06:00",
+     "received_at": "2026-12-10T16:03:00+06:00",
+     "customer": {
+      "id": "C-6",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-6",
+     "amount": 15000,
+     "biller_category": "ELECTRICITY",
+     "device_id": "D-6"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 115000,
+     "facts": {
+      "f.dev_big_60m": null,
+      "f.dev_fail_30m": null,
+      "f.dev_people_60m": null
+     },
+     "explanation": ""
+    },
+    "why": "Same for a bill payment: null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T16:04:00+06:00",
+     "received_at": "2026-12-10T16:04:00+06:00",
+     "customer": {
+      "id": "C-6",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-6",
+     "amount": 12000,
+     "rail": "NPSB",
+     "device_id": "D-6",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-6",
+      "bank": "City Bank",
+      "name": "P",
+      "first_seen": "2026-05-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 103000,
+     "facts": {
+      "f.dev_big_60m": 0,
+      "f.dev_fail_30m": 1,
+      "f.dev_people_60m": 1
+     },
+     "explanation": ""
+    },
+    "why": "dev_big_60m: seq3 (50000 cash-out) has no device after stripping -> never counts -> 0, B false. dev_fail: seq2. dev_people: seq2 C-6."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T16:05:00+06:00",
+     "received_at": "2026-12-10T16:05:00+06:00",
+     "customer": {
+      "id": "C-6",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-6",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-6",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-6",
+      "bank": "City Bank",
+      "name": "P",
+      "first_seen": "2026-05-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "B"
+     ],
+     "actions": [],
+     "balance_after": 103000,
+     "facts": {
+      "f.dev_big_60m": 1,
+      "f.dev_fail_30m": 1,
+      "f.dev_people_60m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Control: seq6 is a real D-6 transfer of 12000 -> dev_big 1 -> B DECLINE (no freeze, no debit). dev_people still {C-6}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B6",
+     "seq": 8,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T16:10:00+06:00",
+     "received_at": "2026-12-10T16:10:00+06:00"
     },
     "status": 200,
     "body": {

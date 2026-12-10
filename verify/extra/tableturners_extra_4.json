@@ -1,0 +1,766 @@
+[
+ {
+  "night": "tt-D4-start-dup-and-replay",
+  "path": "main",
+  "waves": [],
+  "why": "SESSION_START duplicate -> ACK, mismatch -> 409. Duplicates sent after a RULES_UPDATE replay the original answers (made under the old rules).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T19:00:00+06:00",
+     "received_at": "2026-12-10T19:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T19:00:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-4",
+        "customer_id": "C-4",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R1 = f.out_count_10m gte 1 HOLD MULE_ACTIVITY; facts = {f.out_count_10m}."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T19:00:00+06:00",
+     "received_at": "2026-12-10T19:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T19:00:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-4",
+        "customer_id": "C-4",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Identical SESSION_START -> replay ACK."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T19:00:00+06:00",
+     "received_at": "2026-12-10T19:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T19:00:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 99,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-4",
+        "customer_id": "C-4",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    },
+    "why": "seq1 with a different config -> 409."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T19:01:00+06:00",
+     "received_at": "2026-12-10T19:01:00+06:00",
+     "customer": {
+      "id": "C-4",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-4",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 9000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "First out -> 0 -> APPROVE."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T19:02:00+06:00",
+     "received_at": "2026-12-10T19:02:00+06:00",
+     "customer": {
+      "id": "C-4",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-4",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 8000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "seq2 in window -> 1 -> HOLD."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 4,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T19:03:00+06:00",
+     "received_at": "2026-12-10T19:03:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R9",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 1 Taka or more, decline it as an account takeover and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "V-2: R9 = event.amount gte 1 DECLINE ACCOUNT_TAKEOVER. No feature or built-in is read -> facts {}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T19:04:00+06:00",
+     "received_at": "2026-12-10T19:04:00+06:00",
+     "customer": {
+      "id": "C-4",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-4",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R9"
+     ],
+     "actions": [],
+     "balance_after": 8000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "New rules: R9 matches -> DECLINE, no freeze, no debit. Reached step 4 but reads nothing -> facts {}."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T19:02:00+06:00",
+     "received_at": "2026-12-10T19:02:00+06:00",
+     "customer": {
+      "id": "C-4",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-4",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 8000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Duplicate of seq3 after the update -> the old HOLD answer verbatim, not re-evaluated."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T19:01:00+06:00",
+     "received_at": "2026-12-10T19:01:09+06:00",
+     "customer": {
+      "id": "C-4",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-4",
+     "amount": 1000,
+     "biller_category": "GAS",
+     "channel": "app"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 9000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "Different received_at + unlisted extra field: per D-4 both are ignored in the comparison -> replay."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 4,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T19:03:00+06:00",
+     "received_at": "2026-12-10T19:03:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R9",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 1 Taka or more, decline it as an account takeover and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Duplicate RULES_UPDATE -> ACK; the ruleset is not re-applied."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D4",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T19:10:00+06:00",
+     "received_at": "2026-12-10T19:10:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "night": "tt-D5a-isolation",
+  "path": "main",
+  "waves": [],
+  "parallel_group": "tt-iso-1",
+  "why": "Same account id A-1 as tt-D5b, run at the same time: balance and history are per night.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IA",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:59:00+06:00",
+     "received_at": "2026-12-10T21:59:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:59:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 5000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R1 = f.out_count_10m gte 1 HOLD MULE_ACTIVITY; facts = {f.out_count_10m}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IA",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "Exact balance spend -> APPROVE, 0."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IA",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:01:00+06:00",
+     "received_at": "2026-12-10T22:01:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "0 < 1 -> step 3 (tt-D5b's salary credit must not leak in)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IA",
+     "seq": 4,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:02:00+06:00",
+     "received_at": "2026-12-10T22:02:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "night": "tt-D5b-isolation",
+  "path": "main",
+  "waves": [],
+  "parallel_group": "tt-iso-1",
+  "why": "Partner of tt-D5a; features must not see the other night's A-1 events.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IB",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:59:30+06:00",
+     "received_at": "2026-12-10T21:59:30+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:59:30+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R1 = f.out_count_10m gte 1 HOLD MULE_ACTIVITY; facts = {f.out_count_10m}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IB",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:00:30+06:00",
+     "received_at": "2026-12-10T22:00:30+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "Own history empty -> 0 (tt-D5a's 22:00:00 payment is another night)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IB",
+     "seq": 3,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:01:30+06:00",
+     "received_at": "2026-12-10T22:01:30+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "source": "Acme"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "Money in -> 1000."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IB",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:02:00+06:00",
+     "received_at": "2026-12-10T22:02:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 999,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Own seq2 only -> 1 (a leak from tt-D5a would give 3) -> HOLD 1."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-IB",
+     "seq": 5,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:03:00+06:00",
+     "received_at": "2026-12-10T22:03:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ }
+]

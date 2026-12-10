@@ -1,0 +1,566 @@
+[
+ {
+  "night": "tt-C3-internal-confirmed-fraud",
+  "path": "main",
+  "waves": [],
+  "why": "Held INTERNAL credits the receiver only on LEGIT; FRAUD releases and never credits; FRAUD on a DECLINED transfer still confirms the payee for other senders; an A- account can become a confirmed payee.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T20:59:00+06:00",
+     "received_at": "2026-12-10T20:59:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T20:59:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 10,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 1000
+       },
+       {
+        "account_id": "A-3",
+        "customer_id": "C-3",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "P1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the payee has been confirmed as a fraudster by the bank's analysts, decline it as mule activity and don't check any further rules."
+        },
+        {
+         "id": "P2",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the amount is 10000 Taka or more, hold it for the analysts as a social engineering scam and keep checking the rest."
+        },
+        {
+         "id": "P3",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the amount is 40000 Taka or more, decline it as an account takeover and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "P1 confirmed_fraud eq true DECLINE MULE stop; P2 amount gte 10000 HOLD SES; P3 gte 40000 DECLINE ATO. facts = {counterparty.confirmed_fraud}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T21:00:00+06:00",
+     "received_at": "2026-12-10T21:00:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "INTERNAL",
+     "device_id": "D-A-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-2",
+      "bank": "Byte City Bank",
+      "name": "Payee",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "P2"
+     ],
+     "actions": [],
+     "balance_after": 40000,
+     "facts": {
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    },
+    "why": "P2 -> HOLD; A-1 reserves 10000; A-2 NOT credited yet (stays 1000)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 3,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T21:01:00+06:00",
+     "received_at": "2026-12-10T21:01:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1001,
+     "agent_id": "AG-1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "Proof the held INTERNAL didn't credit: 1000 < 1001."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 4,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T21:02:00+06:00",
+     "received_at": "2026-12-10T21:02:00+06:00",
+     "ref_seq": 2,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Capture seq2 and credit A-2 -> 11000."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 5,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T21:03:00+06:00",
+     "received_at": "2026-12-10T21:03:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 11000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "P2"
+     ],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {
+      "counterparty.confirmed_fraud": null
+     },
+     "explanation": ""
+    },
+    "why": "Exactly 11000 available. P2 HOLD. confirmed_fraud is transfer-only -> null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T21:04:00+06:00",
+     "received_at": "2026-12-10T21:04:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-A-3",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-9",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM",
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "P2",
+      "P3"
+     ],
+     "actions": [],
+     "balance_after": 50000,
+     "facts": {
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    },
+    "why": "P2 HOLD + P3 DECLINE -> DECLINE, no freeze, no debit."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 7,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T21:05:00+06:00",
+     "received_at": "2026-12-10T21:05:00+06:00",
+     "ref_seq": 6,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Declined transfer: no money effect, but payee X-9 is now confirmed fraud."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T21:06:00+06:00",
+     "received_at": "2026-12-10T21:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-A-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-9",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "P1"
+     ],
+     "actions": [],
+     "balance_after": 40000,
+     "facts": {
+      "counterparty.confirmed_fraud": true
+     },
+     "explanation": ""
+    },
+    "why": "Another sender to X-9 -> confirmed true -> P1 DECLINE, stop."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 9,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T21:07:00+06:00",
+     "received_at": "2026-12-10T21:07:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-A-3",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-8",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 49900,
+     "facts": {
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    },
+    "why": "Different payee -> false -> default APPROVE."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 10,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T21:08:00+06:00",
+     "received_at": "2026-12-10T21:08:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 20000,
+     "rail": "INTERNAL",
+     "device_id": "D-A-3",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-1",
+      "bank": "Byte City Bank",
+      "name": "Payee",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "P2"
+     ],
+     "actions": [],
+     "balance_after": 29900,
+     "facts": {
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    },
+    "why": "P2 HOLD; A-3 reserves 20000; A-1 not credited."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 11,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T21:09:00+06:00",
+     "received_at": "2026-12-10T21:09:00+06:00",
+     "ref_seq": 10,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Release: A-3 back to 49900; A-1 never credited; payee A-1 confirmed fraud."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 12,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T21:10:00+06:00",
+     "received_at": "2026-12-10T21:10:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 100,
+     "rail": "INTERNAL",
+     "device_id": "D-A-3",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-1",
+      "bank": "Byte City Bank",
+      "name": "Payee",
+      "first_seen": "2026-01-01"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "P1"
+     ],
+     "actions": [],
+     "balance_after": 49900,
+     "facts": {
+      "counterparty.confirmed_fraud": true
+     },
+     "explanation": ""
+    },
+    "why": "Payee A-1 confirmed -> P1 DECLINE; no credit to A-1."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 13,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T21:12:00+06:00",
+     "received_at": "2026-12-10T21:12:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "agent_id": "AG-2",
+     "geo": "Dhaka"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM",
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "P2",
+      "P3"
+     ],
+     "actions": [],
+     "balance_after": 40000,
+     "facts": {
+      "counterparty.confirmed_fraud": null
+     },
+     "explanation": ""
+    },
+    "why": "A-1 available is exactly 40000 (seq10's 20000 never arrived) -> rules: P2+P3 -> DECLINE."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-C3",
+     "seq": 14,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T21:15:00+06:00",
+     "received_at": "2026-12-10T21:15:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ }
+]

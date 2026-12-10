@@ -1,0 +1,3146 @@
+[
+ {
+  "name": "puku-night-a-ooo-waves",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     4,
+     3
+    ],
+    "stagger_ms": 60
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     7,
+     6,
+     5
+    ],
+    "stagger_ms": 60
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     9,
+     8
+    ],
+    "stagger_ms": 60
+   }
+  ],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Out-of-order waves: a [4,3] swap, a full reverse [7,6,5], and a reverse [9,8] where SESSION_END itself arrives first; the night must still be ordered by seq for balances and the ledger.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=100000 and A-2=50000; the live rule holds any amount of 30000 Taka or more.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "R-BIG",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "seq 2 arrives first in order: 10000 Taka out of A-1, under the 30000 threshold, so APPROVE and A-1 goes to 90000.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Seq 4 is sent before seq 3, so seq 4 waits for the gap at 3; it must be processed after 3, not on arrival.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 4,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "card_id": "CD-1",
+     "merchant": {
+      "id": "M-1",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "POS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 30000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Seq 3 fills the gap; 20000 Taka out of A-1 is approved first (A-1 = 70000), then seq 4 is drained and holds 40000 (A-1 = 30000).",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 3,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka",
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 70000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 1,
+    "why": "Seq 7 arrives before 5 and 6 and waits; 5000 Taka is approved only after 5 and 6 have been processed.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-30",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 25000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 1,
+    "why": "Seq 6 still waits behind the gap at 5; 35000 Taka out of A-2 is held (50000-5000-35000 = 10000).",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 2,
+      "avg_monthly_out": 60000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 35000,
+     "rail": "NPSB",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-20",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 10000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 1,
+    "why": "Seq 5 closes the gap and the wave drains 5, 6, 7 in seq order; the bill of 5000 Taka takes A-2 to 45000 before the hold on 35000.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 2,
+      "avg_monthly_out": 60000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 45000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A byte-identical repeat of seq 2 must replay the very first answer, balance_after 90000 and not the current balance.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 2,
+    "why": "SESSION_END arrives first and waits; the night may only end after seq 8 has been processed.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 9,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 2,
+    "why": "Seq 8 is a salary credit into A-1; 25000 + 20000 = 45000, then the buffered SESSION_END is drained.",
+    "event": {
+     "session_id": "puku-A",
+     "seq": 8,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:11:00+06:00",
+     "received_at": "2026-12-10T22:11:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 45000,
+     "facts": {},
+     "explanation": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-b-dup-answered",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Duplicates of already answered seqs: a byte-identical repeat must replay the stored body verbatim (including its old balance_after), while the same seq with a changed payload must be 409 PAYLOAD_MISMATCH and must not move any money.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens A-1 with 100000 Taka and a rule that holds amounts of 30000 Taka or more.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-BIG",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "First answer for seq 2: 10000 Taka out of A-1, APPROVE, A-1 = 90000.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of seq 2: the same body, the same balance_after 90000, no second debit.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Same seq, changed payload (amount 10001): 409 PAYLOAD_MISMATCH, and the seq keeps its first answer.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10001,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A failed login is not a money event: the plain ACK is the correct response.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 3,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "success": false
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of the non-money seq 3: the plain ACK again.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 3,
+     "type": "LOGIN",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "success": false
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Second transfer of 20000 Taka: APPROVE, A-1 = 70000.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 70000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A bill of 20000 Taka: below the 30000 threshold, so APPROVE and A-1 = 50000; the stored answer of seq 4 is no longer the current balance.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 50000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of seq 4 must return balance_after 70000, its own first answer, not the present 50000.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 70000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Same seq 4 with amount 20001: 409 PAYLOAD_MISMATCH and no money moves.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20001,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night with A-1 at 50000.",
+    "event": {
+     "session_id": "puku-B",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-c-dup-buffered",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     5,
+     5,
+     3,
+     4
+    ],
+    "stagger_ms": 60
+   }
+  ],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "A duplicate of a seq that is still buffered behind a gap must wait for and return that seq's own answer; the wave sends seq 5, then a second copy of seq 5, then the gap fillers 3 and 4, so the copy is still pending when it arrives.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens A-1 with 100000 Taka; the only rule reads the number of outgoing payments of the same account in the 10 minutes before the event, so every money event reports f.out_count_10m.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-VEL",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-VEL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "First bill of 5000 Taka: no earlier outgoing payment, so f.out_count_10m = 0, the rule does not match and the default approves. A-1 = 95000.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 95000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Seq 5 arrives while the night still expects seq 3: it is buffered, its request blocks, and it is answered only after 3 and 4 are processed. f.out_count_10m = 3 (bills and transfers at 22:05, 22:06, 22:07), so it is held; A-1 = 95000 - 30000 - 10000 - 20000 = 35000.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 35000,
+     "facts": {
+      "f.out_count_10m": 3
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "The second copy of seq 5 arrives while seq 5 is still buffered: it must return the very same answer as the first copy, not a second decision and not an error.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 35000,
+     "facts": {
+      "f.out_count_10m": 3
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Seq 3 fills the gap: the transfer of 30000 Taka sees one earlier outgoing payment (the bill at 22:05), so f.out_count_10m = 1 and it is held; A-1 = 65000.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 65000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Seq 4 closes the last gap and the buffered seq 5 is drained: f.out_count_10m = 2 here, so it is held too; A-1 = 55000.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 55000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of seq 3 after the wave: the stored body with its own f.out_count_10m = 1 and balance_after 65000.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 65000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Same seq 4 with amount 10001: 409 PAYLOAD_MISMATCH, the seq keeps its first answer and no money moves.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10001,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; three holds sit in hour 22, under the capacity of 5.",
+    "event": {
+     "session_id": "puku-C",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-d-lost-seqs-timeout",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Seqs 3 and 4 are lost and never arrive. Seq 5 must wait for the 1500 ms gap timeout, be given the lost seqs, and then be processed; the later events must follow and the lost seqs must stay out of the history.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens A-1 with 100000 Taka; the rule reads the number of outgoing payments of the same account in the 10 minutes before the event.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-VEL",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-VEL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The bill of 5000 Taka is the only earlier outgoing payment: f.out_count_10m = 0, approved by the default, A-1 = 95000.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 95000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Seqs 3 and 4 never arrive. Seq 5 waits out the 1500 ms gap timeout, the lost seqs are given up, and seq 5 is then processed with a history of seq 1 and 2 only: f.out_count_10m = 1, so it is held and A-1 = 55000.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 55000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "After the give-up the night moves on: seq 6 is processed at once, sees two earlier outgoing payments (f.out_count_10m = 2) and is held; A-1 = 45000.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 45000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A third outgoing payment: f.out_count_10m = 3, held again, A-1 = 42000.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 7,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:11:00+06:00",
+     "received_at": "2026-12-10T22:11:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 3000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 42000,
+     "facts": {
+      "f.out_count_10m": 3
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of seq 2: its own first answer with balance_after 95000, even though A-1 now holds 42000.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 95000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of seq 5: the stored hold with f.out_count_10m = 1 and balance_after 55000, not the present 42000.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 55000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; three holds in hour 22 are within the capacity of 5.",
+    "event": {
+     "session_id": "puku-D",
+     "seq": 8,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-e-stale-seq",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Seq 3 is lost; its slot is given up after the 1500 ms gap timeout, and the late copy that turns up at least 4 s later must be answered 409 STALE_SEQ, not processed as a new event.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens A-1 with 100000 Taka; the rule reads the number of outgoing payments of the same account in the 10 minutes before the event.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-VEL",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-VEL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The bill of 5000 Taka: f.out_count_10m = 0, the default approves, A-1 = 95000.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 95000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Seq 3 is lost. Seq 4 waits out the 1500 ms gap timeout and is then processed with a history of seq 1 and 2 only: f.out_count_10m = 1, so it is held, and A-1 = 55000.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 55000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "After the give-up the night carries on: f.out_count_10m = 2, held again, A-1 = 45000.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 45000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Identical replay of seq 4: its own first answer with balance_after 55000, not the present 45000.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 55000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "delay_ms": 6000,
+    "why": "The late copy of the lost seq 3 turns up well after its slot was given up: the night has already moved past seq 3, so 409 STALE_SEQ and the event is not processed.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:11:30+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-99",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 409,
+    "body": {
+     "error": "STALE_SEQ"
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; two holds in hour 22 are within the capacity of 5.",
+    "event": {
+     "session_id": "puku-E",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-f-dup-after-rules-update",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "A duplicate that arrives after a RULES_UPDATE must replay the answer given under the old ruleset, facts included, while a new event after the same update is judged by the new ruleset.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens A-1 with 200000 Taka under ruleset R-1, whose only rule reads the number of outgoing payments of the same account in the 10 minutes before the event.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 200000
+       }
+      ],
+      "rules": {
+       "version": "R-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-VEL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The bill of 5000 Taka: f.out_count_10m = 0, the rule does not match, the default approves, A-1 = 195000.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 195000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The transfer of 40000 Taka sees one earlier outgoing payment, so under R-1 it is held: f.out_count_10m = 1, A-1 = 155000 with the amount reserved.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 155000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "RULES_UPDATE installs R-2, whose only rule reads the amount, so from now on the facts of a money event are empty.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 4,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "rules": {
+      "version": "R-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-MULE",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 30000 Taka or more, decline it as a mule activity, and don't check any further rules."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The duplicate of seq 3 arrives after the update and must replay the OLD answer: HOLD as an account takeover, matched R-VEL, facts f.out_count_10m = 1, balance_after 155000.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 155000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The same seq 3 with amount 40001: 409 PAYLOAD_MISMATCH even though the rules have changed; the stored answer is untouched.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40001,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A new transfer of 40000 Taka is judged by R-2: DECLINE as a mule activity, matched R-MULE, empty facts, A-1 unchanged at 155000.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-MULE"
+     ],
+     "actions": [],
+     "balance_after": 155000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A FRAUD verdict on the open hold of seq 3 releases the 40000 Taka reservation, so the available balance goes back to 195000.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 6,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "ref_seq": 3,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A transfer of 1000 Taka is below the R-2 threshold, so the default approves it: A-1 = 194000.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 194000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night.",
+    "event": {
+     "session_id": "puku-F",
+     "seq": 8,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-g-start-dup-after-end",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "A second SESSION_START must not restart the night: the identical copy replays the ACK without resetting balances or the analyst capacity, a changed copy is 409 PAYLOAD_MISMATCH, and deliveries that come after SESSION_END still replay or mismatch by their seq.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens A-1 with 100000 Taka, an analyst capacity of 5 per hour, and a rule that holds amounts of 30000 Taka or more.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-BIG",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A bill of 5000 Taka: APPROVE, A-1 = 95000.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 95000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A second SESSION_START with the identical payload: it replays the ACK of seq 1 and must not re-open the night, so the balance stays 95000 and the ruleset stays in force.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-BIG",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The same seq 1 with a changed payload (analyst capacity 0 instead of 5): 409 PAYLOAD_MISMATCH, and the capacity of the night must stay 5.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 0,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-BIG",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A transfer of 40000 Taka: the rule matches, and the capacity is still 5, so the decision stays HOLD and A-1 = 55000. Had the rejected SESSION_START been applied, the capacity would be 0 and this would be an approval.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 55000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night with A-1 at 55000 and one hold open.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 4,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "An event delivered after SESSION_END: the identical repeat of seq 2 still replays its own answer, balance_after 95000, not the closing balance.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 95000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Another event after SESSION_END: the same seq 2 with amount 5001 is 409 PAYLOAD_MISMATCH and changes nothing.",
+    "event": {
+     "session_id": "puku-G",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5001,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-night-h-two-nights-interleaved",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     4,
+     3
+    ],
+    "stagger_ms": 60
+   }
+  ],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Two nights run at the same time and use the same account ids and customer ids, with different opening balances; every balance, feature count and duplicate must come from its own night only.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "Night A opens with A-1 = 100000 Taka; its rule reads the number of outgoing payments of the same account in the 10 minutes before the event.",
+    "event": {
+     "session_id": "puku-H-A",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-VEL",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-VEL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night B opens with the same account ids but A-1 = 50000 Taka; the two nights must not share balances, rules state or history.",
+    "event": {
+     "session_id": "puku-H-B",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "R-VEL",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-VEL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night A seq 2: no earlier outgoing payment of A-1 in its own night, so f.out_count_10m = 0 and the transfer of 10000 Taka is approved; A-1 = 90000.",
+    "event": {
+     "session_id": "puku-H-A",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night B seq 2: f.out_count_10m = 0 in its own night, so the transfer of 30000 Taka is approved there; B's A-1 = 20000, and A's balance of the same account id is untouched.",
+    "event": {
+     "session_id": "puku-H-B",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 20000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night A seq 3: one earlier outgoing payment of A-1 in night A, so f.out_count_10m = 1 and the transfer of 40000 Taka is held; A-1 = 50000.",
+    "event": {
+     "session_id": "puku-H-A",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 50000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night B seq 3: f.out_count_10m = 1 in night B, so the bill of 10000 Taka is held there; B's A-1 = 10000, and night A's A-1 is unaffected.",
+    "event": {
+     "session_id": "puku-H-B",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 10000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Night A seq 4: two earlier outgoing payments of A-1 in night A, so f.out_count_10m = 2 and the bill of 20000 Taka is held; A-1 = 30000.",
+    "event": {
+     "session_id": "puku-H-A",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 30000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "why": "Night B seq 3 arrives a second time while night A's event is in flight: it must replay night B's own answer, balance_after 10000, and must not be read as a new night B event.",
+    "event": {
+     "session_id": "puku-H-B",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-VEL"
+     ],
+     "actions": [],
+     "balance_after": 10000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A duplicate of night A seq 2 replays night A's answer with balance_after 90000, even though night B has spent the same account id.",
+    "event": {
+     "session_id": "puku-H-A",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A duplicate of night B seq 2 replays night B's answer with balance_after 20000; the two nights keep separate ledgers even though they share the account id.",
+    "event": {
+     "session_id": "puku-H-B",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Rakib Traders",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 20000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night B closes with SESSION_END; night A is still open, so A's state must still be there.",
+    "event": {
+     "session_id": "puku-H-B",
+     "seq": 4,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Night A closes with SESSION_END; the two nights never carried anything over.",
+    "event": {
+     "session_id": "puku-H-A",
+     "seq": 5,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ }
+]

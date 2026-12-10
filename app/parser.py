@@ -97,6 +97,16 @@ class Cond:
     def protect(self):
         s = self.t
         s = re.sub(r"(?:is\s+|are\s+)?(?:missing\s+or\s+null|null\s+or\s+missing)", " missingornull ", s)
+        # keyword-table style relative clauses: "logins ... whose success is false, whose time is in the ..."
+        s = re.sub(r"\bwhose\s+success\s+(?:is|was)\s+(?:false|not\s+true)\b", " failed ", s)
+        s = re.sub(r"\bwhose\s+success\s+(?:is|was)\s+true\b", " successful ", s)
+        s = re.sub(r",?\s*\bwhose\s+amount\s+(?:is|was)\s+", " worth ", s)
+        s = re.sub(r"\b(city|place|area|town)\s+or\s+(district|city|area|town)\b", r"\1/\2", s)
+        s = re.sub(r"\bis\s+not\s+one\s+of\b", "is none of", s)
+        s = re.sub(r",?\s*\bwhose\s+(?:time|timestamp)\s+(?:is|was|falls)\s+", " ", s)
+        s = re.sub(r",?\s*\b(?:when|at\s+the\s+time)\s+(?:this|the\s+current)\s+(?:event|one|payment|transfer)"
+                   r"\s+(?:happened|happens|took\s+place|occurred)\s*,?|,?\s*\bat\s+the\s+time\s+of\s+"
+                   r"(?:this|the\s+current)\s+(?:event|one)\s*,?", _aside(" "), s)
         s = re.sub(r",?\s*\b(?:not\s+counting|excluding|without\s+counting|leaving\s+out)\s+"
                    r"(?:this|the\s+current)(?:\s+(?:one|event|payment|transfer|cash-?\s?out))?\s*,?",
                    _aside(" excludingthisone "), s)
@@ -104,10 +114,15 @@ class Cond:
                    r"(?:this|the\s+current)(?:\s+(?:one|event|payment|transfer|cash-?\s?out|card\s+payment))?"
                    r"(?:\s+(?:itself|too|as\s+well))?\s*,?|,?\s*\b(?:with\s+)?this\s+(?:one|event|payment|transfer|"
                    r"cash-?\s?out|card\s+payment|bill\s+payment|login)\s+(?:included|counted|also\s+counted|"
-                   r"also\s+counts|counts\s+too|counting)\s*,?", _aside(" includingthisone "), s)
+                   r"also\s+counts|also\s+counting|counts\s+too|counting)\s*,?", _aside(" includingthisone "), s)
         s = re.sub(r",?\s*\b(?:rounded\s+down|whole\s+minutes\s+rounded\s+down|both\s+ends\s+(?:of\s+the\s+window\s+)?"
                    r"included|counted\s+on\s+a\s+calendar\s+in\s+dhaka|on\s+a\s+calendar\s+in\s+dhaka|"
                    r"by\s+the\s+dhaka\s+clock)\b\s*,?", _aside(" "), s)
+        s = re.sub(r",?\s*\bthe\s+current\s+(?:one|event|payment|transfer|cash-?\s?out|card\s+payment|bill\s+payment)"
+                   r"\s+(?:included|counted|counting|also\s+counting)\s*,?", _aside(" includingthisone "), s)
+        s = re.sub(r"\b(that|who|which)\s+(?:paid|sent\s+money\s+to)\s+(the\s+same\s+payee|this\s+payee|the\s+payee)",
+                   r"\1 sent transfers to \2", s)
+        s = re.sub(r"\(\s*,?\s*\)", " ", s)  # parentheses left empty by a dropped aside
         s = re.sub(r"\s+or\s+(?:more|greater|higher|older|above)\b", " ormore", s)
         s = re.sub(r"\s+or\s+(?:less|fewer|lower|younger|below)\b", " orless", s)
         s = re.sub(r"\(([^()]*)\)", self._paren, s)
@@ -530,18 +545,22 @@ class Leaf:
         if re.search(r"\bhour\b|o'clock|time\s+of\s+day", d):
             return "txn.hour", op or "eq", value
         if re.search(r"confirmed|fraudster|known\s+fraud", d):
-            return boolean("counterparty.confirmed_fraud")
+            return boolean("counterparty.confirmed_fraud", not re.search(r"\bnot\b|n't\b|\bnever\b", d))
         if re.search(r"never\s+(?:been\s+)?paid|new\s+payee|payee\s+(?:is|was)\s+new|first\s+time|"
                      r"not\s+paid\s+before|hasn't\s+paid|has\s+not\s+paid|have\s+not\s+paid|haven't\s+paid|"
-                     r"had\s+not\s+paid|hadn't\s+paid|paid\s+before|is\s+new\b|new\s+recipient", d):
+                     r"had\s+not\s+paid|hadn't\s+paid|paid\s+before|is\s+new\b|is\s+not\s+new\b|isn't\s+new\b|new\s+recipient", d):
             if re.search(r"date|first[\s_]seen", d) and op == "is_missing":
                 return "event.counterparty.first_seen", op, value
+            if isinstance(value, int) and not isinstance(value, bool) and re.search(r"\bdays?\b", d):
+                return "counterparty.first_seen_days", op or "eq", value
             positive = not re.search(r"(?:already|has|have|had)\s+paid\s+(?:\w+\s+){0,3}before", d) \
                 or re.search(r"never|not\s+paid|n't\s+paid", d)
+            if re.search(r"\b(?:is|was)\s+not\s+new|\bisn't\s+new|\bnot\s+a\s+new", d):
+                positive = False
             return boolean("counterparty.is_new", bool(positive))
-        if not strings and re.search(r"home\s+(?:city|district|area|town|location|geo)|usual\s+(?:city|district|"
+        if (not strings or d.startswith("whether")) and re.search(r"home\s+(?:city|district|area|town|location|geo)|usual\s+(?:city|district|"
                                      r"place|area)|at\s+home|away\s+from\s+home|\bhome\b", d):
-            away = re.search(r"away|outside|not\s+(?:in|at)|elsewhere|other\s+than", d)
+            away = re.search(r"away|outside|not\s+(?:in|at)|elsewhere|other\s+than|not\s+equal|differ|isn't|is\s+not", d)
             return boolean("txn.geo_is_home", not away)
         # event fields
         if re.search(r"\bage\b|\baged\b|years?\s+old|age\s+(?:band|group)", d) or \
@@ -558,10 +577,11 @@ class Leaf:
                      r"internal(?:ly)?\b|within\s+the\s+bank|inside\s+the\s+bank", d) and \
                 not re.search(r"merchant", d):
             return self.enum_fact("event.rail", op, value, d)
-        if re.search(r"\bsegment\b|students?\b|salaried|business\s+customers?|elderly|expat|"
+        if re.search(r"\bsegment\b|students?\b|salaried|business\s+customers?|\bis\s+an?\s+business\b|elderly|expat|"
                      r"general\s+customers?|older\s+customers?", d):
             return self.enum_fact("event.customer.segment", op, value, d)
-        if re.search(r"online|point\s+of\s+sale|\bpos\b|entry\s+mode|in\s+person|in\s+a\s+shop|in\s+store", d):
+        if re.search(r"online|point\s+of\s+sale|\bpos\b|entry\s+mode|in\s+person|in\s+a\s+shop|in\s+store|"
+                     r"(?:way|how)\s+the\s+card\s+was\s+used", d):
             return self.enum_fact("event.entry_mode", op, value, d)
         if re.search(r"\bmemo\b|\bnote\b|\bmessage\b|\breference\b|wrote|description", d):
             return "event.memo", op or "eq", value
@@ -573,7 +593,36 @@ class Leaf:
             return "event.merchant.id", op or "eq", value
         if re.search(r"bill(?:er)?\s+categor|kind\s+of\s+bill|type\s+of\s+bill|bill\s+(?:is|was)\s+for|bill", d):
             return "event.biller_category", op or "eq", value
-        if re.search(r"payee|recipient|counterparty|beneficiary", d):
+        if re.search(r"saved\s+(?:as\s+(?:a|the)\s+)?payee|saved\s+payee|beneficiary|added\s+(?:as\s+)?(?:a\s+)?payee", d):
+            if re.search(r"name", d):
+                return "event.beneficiary.name", op or "eq", value
+            if re.search(r"\bbank\b", d):
+                return "event.beneficiary.bank", op or "eq", value
+            return "event.beneficiary.account_id", op or "eq", value
+        if re.search(r"where\s+the\s+remittance\s+came\s+from|remittance|source\s+country|country\s+(?:it|the\s+money)"
+                     r"\s+came\s+from", d):
+            return "event.source_country", op or "eq", value
+        if re.search(r"who\s+paid\s+the\s+salary|salary\s+(?:source|payer)|source\s+of\s+the\s+salary|employer|"
+                     r"paid\s+the\s+salary", d):
+            return "event.source", op or "eq", value
+        if re.search(r"device\s+before\s+the\s+change|old\s+device|previous\s+device|former\s+device", d):
+            return "event.old_device_id", op or "eq", value
+        if re.search(r"device\s+after\s+the\s+change|new\s+device", d):
+            return "event.new_device_id", op or "eq", value
+        if re.search(r"password\s+was\s+reset|reset\s+method|method", d):
+            return "event.method", op or "eq", value
+        if re.search(r"verdict\s+is\s+about|ref(?:erenced)?[\s_]seq|seq\s+of\s+the\s+earlier\s+event", d):
+            return "event.ref_seq", op or "eq", value
+        if re.search(r"\bverdict\b", d):
+            return "event.verdict", op or "eq", value
+        if re.search(r"\blogin\b|\blog\s+in\b", d) and re.search(r"worked|work|succe|fail", d):
+            ok = not re.search(r"did\s+not|didn't|not\s+work|fail|unsuccess", d)
+            return boolean("event.success", ok)
+        if re.search(r"^(?:the\s+|this\s+)?customer(?:'s\s+id)?$", d):
+            return "event.customer.id", op or "eq", value
+        if re.search(r"^(?:the\s+|this\s+)?customer's\s+(?:own\s+)?account$", d):
+            return "event.account_id", op or "eq", value
+        if re.search(r"payee|recipient|counterparty", d):
             if re.search(r"name", d):
                 return "event.counterparty.name", op or "eq", value
             if re.search(r"\bbank\b", d):
@@ -583,6 +632,11 @@ class Leaf:
             return "event.counterparty.account_id", op or "eq", value
         if re.search(r"home\s+(?:city|district|area|town|geo)|usual\s+(?:city|district|place)", d):
             return "event.customer.home_geo", op or "eq", value
+        if re.search(r"event\s+type|type\s+of\s+(?:the\s+|this\s+)?event|kind\s+of\s+event|\bit\s+is\s+an?\b|\bit's\s+an?\b|"
+                     r"this\s+is\s+an?\b|event\s+is\s+an?\b", d):
+            etype = self.type_value(d, value)
+            if etype:
+                return "event.type", op or "eq", etype
         if re.search(r"\bagent\b", d):
             return "event.agent_id", op or "eq", value
         if re.search(r"\bcard\b", d):
@@ -592,15 +646,10 @@ class Leaf:
         if re.search(r"\bgeo\b|made\s+(?:in|from|at)|location|\bcity\b|\bdistrict\b|\bplace\b|\bwhere\b|"
                      r"\bfrom\b", d) and strings:
             return "event.geo", op or "eq", value
-        if re.search(r"customer\s+(?:id|identifier)|customer\s+is\s+⟦", d):
+        if re.search(r"customer(?:'s)?\s+(?:id|identifier)|customer\s+is\s+⟦", d):
             return "event.customer.id", op or "eq", value
         if re.search(r"account\s+(?:id|identifier|number)|own\s+account|source\s+account", d):
             return "event.account_id", op or "eq", value
-        if re.search(r"event\s+type|type\s+of\s+(?:the\s+)?event|kind\s+of\s+event|\bit\s+is\s+an?\b|\bit's\s+an?\b|"
-                     r"this\s+is\s+an?\b|event\s+is\s+an?\b", d):
-            etype = self.type_value(d, value)
-            if etype:
-                return "event.type", op or "eq", etype
         if re.search(r"\bamount\b|\btaka\b|\bpayment\s+is\b|\bsum\b|\bvalue\b", d) or (
                 op in ("gt", "gte", "lt", "lte") and isinstance(value, int)):
             return "event.amount", op or "eq", value
@@ -608,6 +657,8 @@ class Leaf:
 
     def type_value(self, d, value):
         if isinstance(value, str) and value.isupper():
+            return value
+        if isinstance(value, list):
             return value
         for etype, pattern in TYPE_PATTERNS:
             if re.search(pattern, d):
@@ -645,6 +696,8 @@ class Leaf:
         if isinstance(value, str):
             value = enum_of(value)
         code = enum_of(d if value is None or not isinstance(value, str) else value)
+        if op is None and isinstance(code, str) and re.search(r"\b(?:is|are|was)\s+not\b|\bisn't\b|\bnot\s+an?\b", d):
+            return fact, "neq", code
         if op in (None, "eq") and isinstance(code, str):
             return fact, "eq", code
         return fact, op or "eq", value if value is not None else code
@@ -683,6 +736,8 @@ def _match_feature(want, keys):
         return cands
 
     cands = pick(checks)
+    if not cands:  # same window, only "does the current event count" unsaid or differently said
+        cands = pick([c for c in checks if c != "include"])
     if not cands and want["window"] is not None:
         # a window the table does not define is an undefined feature (reads as missing)
         loose = pick([c for c in checks if c != "window"])

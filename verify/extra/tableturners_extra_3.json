@@ -1,0 +1,874 @@
+[
+ {
+  "night": "tt-D1-ooo-buffered-dup",
+  "path": "main",
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     4,
+     4,
+     4,
+     3
+    ]
+   },
+   {
+    "kind": "ooo",
+    "order": [
+     6,
+     5
+    ]
+   }
+  ],
+  "why": "Wave 0: seq4 arrives before seq3, a duplicate and a mismatch of seq4 arrive while it is buffered. Wave 1: SESSION_END before its predecessor. Answers are computed in seq order.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R1 = f.out_count_10m gte 1 HOLD MULE_ACTIVITY; facts = {f.out_count_10m}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:01:00+06:00",
+     "received_at": "2026-12-10T22:01:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 9000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "No history -> 0, default APPROVE."
+   },
+   {
+    "wave": "ooo",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:03:00+06:00",
+     "received_at": "2026-12-10T22:03:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 3000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 4000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    },
+    "why": "Buffered until seq3 is processed; then [21:53,22:03] holds seq2+seq3 -> 2 -> HOLD, reserve 3000 from 7000.",
+    "block": 0
+   },
+   {
+    "wave": "ooo",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:03:00+06:00",
+     "received_at": "2026-12-10T22:03:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 3000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 4000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    },
+    "why": "Same payload while seq4 is still buffered -> waits and gets the same response (contract 6).",
+    "block": 0
+   },
+   {
+    "wave": "ooo",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:03:00+06:00",
+     "received_at": "2026-12-10T22:03:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 3001,
+     "biller_category": "GAS"
+    },
+    "status": 409,
+    "body": {
+     "error": "PAYLOAD_MISMATCH"
+    },
+    "why": "Buffered seq4 with a different amount -> 409 at once; the buffered original is unaffected.",
+    "block": 0
+   },
+   {
+    "wave": "ooo",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:02:00+06:00",
+     "received_at": "2026-12-10T22:02:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 2000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 7000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Fills the gap: [21:52,22:02] holds seq2 -> 1 -> HOLD, 9000-2000.",
+    "block": 0
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:02:00+06:00",
+     "received_at": "2026-12-10T22:02:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 2000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 7000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Duplicate of processed seq3 -> stored response verbatim."
+   },
+   {
+    "wave": "ooo",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Buffered until seq5 is processed.",
+    "block": 1
+   },
+   {
+    "wave": "ooo",
+    "event": {
+     "session_id": "TT-D1",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 3500,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "[22:10,22:20] empty -> 0 -> APPROVE, 4000-500.",
+    "block": 1
+   }
+  ]
+ },
+ {
+  "night": "tt-D2-lost-giveup-stale",
+  "path": "main",
+  "waves": [],
+  "why": "Seqs 3 and 4 lost (consecutive) -> given up after 1.5 s and never in history; their late copies -> STALE_SEQ. Seq7 lost right before SESSION_END -> END still ACKed; late copy STALE.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T21:00:00+06:00",
+     "received_at": "2026-12-10T21:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T21:00:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R1 = f.out_count_10m gte 1 HOLD MULE_ACTIVITY; facts = {f.out_count_10m}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T21:01:00+06:00",
+     "received_at": "2026-12-10T21:01:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 9000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "First out -> 0."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T21:04:00+06:00",
+     "received_at": "2026-12-10T21:04:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 8000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Gap 3,4 -> buffered, both given up after 1500 ms. History = seq2 only -> 1 (not 3) -> HOLD."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 6,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T21:05:00+06:00",
+     "received_at": "2026-12-10T21:05:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 7000,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    },
+    "why": "History seq2, seq5 -> 2 -> HOLD."
+   },
+   {
+    "wave": "late",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T21:02:00+06:00",
+     "received_at": "2026-12-10T21:02:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 409,
+    "body": {
+     "error": "STALE_SEQ"
+    },
+    "why": "Late copy of a given-up seq -> 409, not stored, no money effect."
+   },
+   {
+    "wave": "late",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T21:03:00+06:00",
+     "received_at": "2026-12-10T21:03:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 409,
+    "body": {
+     "error": "STALE_SEQ"
+    },
+    "why": "Same for the other given-up seq."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 8,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T21:10:00+06:00",
+     "received_at": "2026-12-10T21:10:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Seq7 missing -> END buffered, seq7 given up after 1500 ms -> ACK (well within 8 s)."
+   },
+   {
+    "wave": "late",
+    "event": {
+     "session_id": "TT-D2",
+     "seq": 7,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T21:06:00+06:00",
+     "received_at": "2026-12-10T21:06:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 409,
+    "body": {
+     "error": "STALE_SEQ"
+    },
+    "why": "Late copy of the seq lost before END -> 409."
+   }
+  ]
+ },
+ {
+  "night": "tt-D3-invalid-not-resent",
+  "path": "main",
+  "waves": [],
+  "why": "A 400 does not take its seq's turn. Seq3 is invalid and never resent, so it must be given up (not waited on forever). Seq5 is invalid, then resent valid.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T20:00:00+06:00",
+     "received_at": "2026-12-10T20:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T20:00:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-3",
+        "customer_id": "C-3",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the account already made 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R1 = f.out_count_10m gte 1 HOLD MULE_ACTIVITY; facts = {f.out_count_10m}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T20:01:00+06:00",
+     "received_at": "2026-12-10T20:01:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 9000,
+     "facts": {
+      "f.out_count_10m": 0
+     },
+     "explanation": ""
+    },
+    "why": "First out -> 0."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T20:02:00+06:00",
+     "received_at": "2026-12-10T20:02:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "biller_category": "GAS"
+    },
+    "status": 400,
+    "body": {
+     "error": "MISSING_FIELD"
+    },
+    "why": "BILL_PAY without amount -> 400, nothing stored."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T20:03:00+06:00",
+     "received_at": "2026-12-10T20:03:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 8000,
+     "facts": {
+      "f.out_count_10m": 1
+     },
+     "explanation": ""
+    },
+    "why": "Seq3 never arrives valid -> given up after 1500 ms. History seq2 -> 1 -> HOLD."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T20:04:00+06:00",
+     "received_at": "2026-12-10T20:04:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 0,
+     "biller_category": "GAS"
+    },
+    "status": 400,
+    "body": {
+     "error": "INVALID_FIELD"
+    },
+    "why": "Amount 0 -> 400; seq5 is still open."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T20:04:00+06:00",
+     "received_at": "2026-12-10T20:04:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-3",
+     "amount": 500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R1"
+     ],
+     "actions": [],
+     "balance_after": 7500,
+     "facts": {
+      "f.out_count_10m": 2
+     },
+     "explanation": ""
+    },
+    "why": "Valid seq5 now takes its turn: [19:54,20:04] holds seq2, seq4 -> 2 -> HOLD 500."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-D3",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T20:10:00+06:00",
+     "received_at": "2026-12-10T20:10:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ }
+]

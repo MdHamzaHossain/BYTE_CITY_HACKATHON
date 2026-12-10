@@ -1,0 +1,975 @@
+[
+ {
+  "night": "tt-B7-builtins",
+  "path": "main",
+  "waves": [],
+  "why": "account.balance after holds/releases/LEGIT credit; txn.hour across midnight; geo_is_home exact (trailing space) and missing on card/bill; pct floor incl. avg 0; first_seen_days across the Dhaka date line; mins_since_beneficiary_add only for same customer + same payee.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:59:00+06:00",
+     "received_at": "2026-12-10T22:59:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:59:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 10000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "D",
+         "priority": 10,
+         "enabled": true,
+         "text": "If what the customer could still spend from the account just before this payment is less than 20000 Taka, hold it for the analysts as a dormant reactivation and keep checking the rest."
+        },
+        {
+         "id": "Z",
+         "priority": 20,
+         "enabled": true,
+         "text": "Decline it as an account takeover and keep checking the rest if any one of these is true: the hour a clock in Dhaka showed when the event happened is equal to 99, whether the payment was made in the customer's usual city is equal to the number 1, the amount as a percentage of the customer's average monthly outgoing amount, rounded down is 1000000 or more, whether this is a transfer to a payee this customer has never paid before is equal to the string \"true\", how many days ago, counted on a calendar in Dhaka, the customer first paid this payee is 1000000 or more, or the number of whole minutes since this customer last saved this payee as a beneficiary is 1000000 or more."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "D = account.balance lt 20000 HOLD; Z reads txn.hour, geo_is_home, pct, is_new, first_seen_days, mins_since_beneficiary_add (never true: 99, number 1, string \"true\", 1000000)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 2,
+     "type": "BENEFICIARY_ADD",
+     "ts": "2026-12-10T23:00:00+06:00",
+     "received_at": "2026-12-10T23:00:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 0,
+      "home_geo": "Sylhet"
+     },
+     "beneficiary": {
+      "account_id": "X-5",
+      "bank": "City Bank",
+      "name": "Payee"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "C-2 (not C-1) saves X-5."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 3,
+     "type": "BENEFICIARY_ADD",
+     "ts": "2026-12-10T23:01:00+06:00",
+     "received_at": "2026-12-10T23:01:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 30000,
+      "home_geo": "Dhaka"
+     },
+     "beneficiary": {
+      "account_id": "X-6",
+      "bank": "City Bank",
+      "name": "Payee"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "C-1 saves X-6."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T23:59:59+06:00",
+     "received_at": "2026-12-10T23:59:59+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 30000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 15000,
+     "rail": "NPSB",
+     "device_id": "D-A-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-5",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-12-10"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 35000,
+     "facts": {
+      "account.balance": 50000,
+      "txn.hour": 23,
+      "txn.geo_is_home": true,
+      "txn.amount_pct_of_monthly_avg": 50,
+      "counterparty.is_new": false,
+      "counterparty.first_seen_days": 0,
+      "counterparty.mins_since_beneficiary_add": null
+     },
+     "explanation": ""
+    },
+    "why": "Hour 23; geo exact; 15000*100/30000=50; first paid today -> 0; X-5 was saved by C-2, not C-1 -> null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T00:00:30+06:00",
+     "received_at": "2026-12-11T00:00:30+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 30000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-A-1",
+     "geo": "Dhaka ",
+     "counterparty": {
+      "account_id": "X-6",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-12-10"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 15000,
+     "facts": {
+      "account.balance": 35000,
+      "txn.hour": 0,
+      "txn.geo_is_home": false,
+      "txn.amount_pct_of_monthly_avg": 66,
+      "counterparty.is_new": false,
+      "counterparty.first_seen_days": 1,
+      "counterparty.mins_since_beneficiary_add": 59
+     },
+     "explanation": ""
+    },
+    "why": "Hour 0; 'Dhaka ' != 'Dhaka' -> false; floor(66.66)=66; Dhaka date 12-11 minus 12-10 = 1; X-6 saved 23:01:00 -> 59:30 -> 59."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 6,
+     "type": "CARD_TXN",
+     "ts": "2026-12-11T00:01:00+06:00",
+     "received_at": "2026-12-11T00:01:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 30000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "card_id": "K-1",
+     "merchant": {
+      "id": "M-1",
+      "category": "FOOD",
+      "country": "BD"
+     },
+     "entry_mode": "POS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "DORMANT_REACTIVATION"
+     ],
+     "matched_rules": [
+      "D"
+     ],
+     "actions": [],
+     "balance_after": 14900,
+     "facts": {
+      "account.balance": 15000,
+      "txn.hour": 0,
+      "txn.geo_is_home": null,
+      "txn.amount_pct_of_monthly_avg": 0,
+      "counterparty.is_new": null,
+      "counterparty.first_seen_days": null,
+      "counterparty.mins_since_beneficiary_add": null
+     },
+     "explanation": ""
+    },
+    "why": "Balance 15000 < 20000 -> HOLD. Card has no geo -> geo_is_home null; transfer-only facts null; floor(10000/30000)=0."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 7,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-11T00:02:00+06:00",
+     "received_at": "2026-12-11T00:02:00+06:00",
+     "ref_seq": 6,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Release seq6 -> A-1 15000. Not a transfer -> no payee confirmed."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T00:03:00+06:00",
+     "received_at": "2026-12-11T00:03:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 0,
+      "home_geo": "Sylhet"
+     },
+     "account_id": "A-2",
+     "amount": 9999,
+     "rail": "INTERNAL",
+     "device_id": "D-A-2",
+     "geo": "Sylhet",
+     "counterparty": {
+      "account_id": "A-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "DORMANT_REACTIVATION"
+     ],
+     "matched_rules": [
+      "D"
+     ],
+     "actions": [],
+     "balance_after": 1,
+     "facts": {
+      "account.balance": 10000,
+      "txn.hour": 0,
+      "txn.geo_is_home": true,
+      "txn.amount_pct_of_monthly_avg": 999900,
+      "counterparty.is_new": true,
+      "counterparty.first_seen_days": null,
+      "counterparty.mins_since_beneficiary_add": null
+     },
+     "explanation": ""
+    },
+    "why": "A-2 10000 < 20000 -> HOLD. avg 0 -> divide by 1 -> 999900. first_seen null -> is_new true, days null. C-2 saved X-5, not A-1 -> null."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 9,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-11T00:04:00+06:00",
+     "received_at": "2026-12-11T00:04:00+06:00",
+     "ref_seq": 8,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Capture seq8 and credit A-1 9999 -> 24999."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 10,
+     "type": "BILL_PAY",
+     "ts": "2026-12-11T00:05:00+06:00",
+     "received_at": "2026-12-11T00:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 30000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 4999,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 20000,
+     "facts": {
+      "account.balance": 24999,
+      "txn.hour": 0,
+      "txn.geo_is_home": null,
+      "txn.amount_pct_of_monthly_avg": 16,
+      "counterparty.is_new": null,
+      "counterparty.first_seen_days": null,
+      "counterparty.mins_since_beneficiary_add": null
+     },
+     "explanation": ""
+    },
+    "why": "account.balance = 15000 + 9999 = 24999 -> D false. floor(499900/30000)=16."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 11,
+     "type": "BILL_PAY",
+     "ts": "2026-12-11T00:06:00+06:00",
+     "received_at": "2026-12-11T00:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 30000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 19999,
+     "facts": {
+      "account.balance": 20000,
+      "txn.hour": 0,
+      "txn.geo_is_home": null,
+      "txn.amount_pct_of_monthly_avg": 0,
+      "counterparty.is_new": null,
+      "counterparty.first_seen_days": null,
+      "counterparty.mins_since_beneficiary_add": null
+     },
+     "explanation": ""
+    },
+    "why": "20000 is not less than 20000 -> D false (lt boundary)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B7",
+     "seq": 12,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T00:07:00+06:00",
+     "received_at": "2026-12-11T00:07:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "night": "tt-B8-history-hygiene",
+  "path": "main",
+  "waves": [],
+  "why": "A duplicate enters history once; an INSUFFICIENT decline is in history; verdicts aren't outgoing payments; a rule added by RULES_UPDATE counts events from before it; a disabled rule's feature isn't in facts; same-reason matches dedupe.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T09:59:00+06:00",
+     "received_at": "2026-12-10T09:59:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T09:59:00+06:00",
+      "night_end": "2026-12-11T06:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 3000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 2500 Taka or more, decline it as an account takeover, freeze the account and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "V-1: R1 = amount gte 2500 DECLINE ATO freeze stop. Reads nothing -> facts {}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:00:00+06:00",
+     "received_at": "2026-12-10T10:00:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 2000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "R1 false -> APPROVE 1000."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:00:00+06:00",
+     "received_at": "2026-12-10T10:00:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 2000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "Duplicate -> replay; must not enter history a second time."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:01:00+06:00",
+     "received_at": "2026-12-10T10:01:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 2500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 2000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "2000 < 2500 -> step 3 before R1 could freeze. Still enters history."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 4,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T10:02:00+06:00",
+     "received_at": "2026-12-10T10:02:00+06:00",
+     "ref_seq": 2,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Seq2 was APPROVE -> no money effect."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:03:00+06:00",
+     "received_at": "2026-12-10T10:03:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 500,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "R1 false -> APPROVE."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 6,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T10:04:00+06:00",
+     "received_at": "2026-12-10T10:04:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "N1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account whose time is in the 10 minutes before this event, both ends of the window included, not counting this event, is 3 or more, hold it for the analysts as mule activity and keep checking the rest."
+       },
+       {
+        "id": "N2",
+        "priority": 20,
+        "enabled": false,
+        "text": "If the total Taka this account already sent out in outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 15 minutes before this one, not counting this one, is 0 or more, approve it with no fraud reason and don't check any further rules."
+       },
+       {
+        "id": "N3",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, this payment included, is 5000 Taka or more, decline it as mule activity, freeze the account and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "N1 f.out_count_10m gte 3 HOLD MULE; N2 disabled (f.out_sum_15m never in facts); N3 f.out_sum_30m_inc gte 5000 DECLINE MULE freeze."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 7,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:05:00+06:00",
+     "received_at": "2026-12-10T10:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "N1",
+      "N3"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-1"
+      }
+     ],
+     "balance_after": 500,
+     "facts": {
+      "f.out_count_10m": 3,
+      "f.out_sum_30m_inc": 5100
+     },
+     "explanation": ""
+    },
+    "why": "History seq2 (once), seq3 (insufficient), seq5; verdict not counted -> 3 (a double-counted duplicate would give 4). Sum 1000+2500+1500+100 = 5100. N1 HOLD + N3 DECLINE -> DECLINE, MULE deduped, N3 freezes."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 8,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:06:00+06:00",
+     "received_at": "2026-12-10T10:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 500,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "Frozen -> step 2, facts {}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 9,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T10:07:00+06:00",
+     "received_at": "2026-12-10T10:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "source": "Acme"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1500,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "Credited into the frozen account."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 10,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:08:00+06:00",
+     "received_at": "2026-12-10T10:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1500,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "Still frozen."
+   },
+   {
+    "wave": "dup",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 7,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T10:05:00+06:00",
+     "received_at": "2026-12-10T10:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "N1",
+      "N3"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-1"
+      }
+     ],
+     "balance_after": 500,
+     "facts": {
+      "f.out_count_10m": 3,
+      "f.out_sum_30m_inc": 5100
+     },
+     "explanation": ""
+    },
+    "why": "Duplicate of seq7 -> same body incl. the FREEZE action; no second effect."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "TT-B8",
+     "seq": 11,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T10:10:00+06:00",
+     "received_at": "2026-12-10T10:10:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ }
+]

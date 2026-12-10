@@ -1,0 +1,3292 @@
+[
+ {
+  "name": "puku-body-empty",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "An empty body is not valid JSON -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-truncated-json",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "{\"session_id\":\"puku-val\",\"seq\":2,\"type\":\"LOGIN\"",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A truncated JSON object (no closing brace) is not valid JSON -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-not-json-text",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "not json at all",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A bare word is not JSON -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-json-array",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "[]",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A JSON array is valid JSON but not a JSON object -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-json-string",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "\"x\"",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A JSON string is valid JSON but not a JSON object -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-json-number",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "1",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A JSON number is valid JSON but not a JSON object -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-json-null",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "null",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A JSON null is valid JSON but not a JSON object -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-json-true",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "true",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A JSON boolean is valid JSON but not a JSON object -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-invalid-utf8",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "{\"session_id\":\"puku-val\",\"seq\":2,\"type\":\"LOGIN\",\"memo\":\"\udcff\"}",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "Bytes that are not valid UTF-8 cannot be decoded, so the body is not valid JSON -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-trailing-comma",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "{\"session_id\":\"puku-val\",\"seq\":2,}",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "A trailing comma inside the object makes it invalid JSON -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-body-nan-literal",
+  "method": "POST",
+  "path": "/decide",
+  "raw_body": "{\"session_id\":\"puku-val\",\"seq\":2,\"type\":\"LOGIN\",\"x\":NaN}",
+  "status": 400,
+  "expect": {
+   "error": "MALFORMED_JSON"
+  },
+  "why": "NaN is not JSON -> 400 MALFORMED_JSON (\u00a78.4)."
+ },
+ {
+  "name": "puku-type-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFERX",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_TYPE"
+  },
+  "why": "type 'TRANSFERX' is not one of the 15 event types -> 400 UNKNOWN_TYPE (\u00a78.4)."
+ },
+ {
+  "name": "puku-type-lowercase",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "transfer",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_TYPE"
+  },
+  "why": "Enum values match exactly and are upper case, so 'transfer' is not a known type -> 400 UNKNOWN_TYPE (\u00a78.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-type-empty-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_TYPE"
+  },
+  "why": "type '' is a string but not one of the event types -> 400 UNKNOWN_TYPE (\u00a78.4)."
+ },
+ {
+  "name": "puku-type-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": null,
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "type is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-type-number",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": 5,
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "type 5 is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-type-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": {},
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "type {} is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-session-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-never-started",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_SESSION"
+  },
+  "why": "The session_id has had no SESSION_START -> 400 UNKNOWN_SESSION (\u00a78.4)."
+ },
+ {
+  "name": "puku-session-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "session_id is a required envelope field and is absent -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-session-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": null,
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "session_id is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-session-number",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": 7,
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "session_id 7 is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-zero",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 0,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq is 1...N, so 0 is an impossible value -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-negative",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": -1,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq is 1...N, so -1 is an impossible value -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": "3",
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq '3' is a string, not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-float",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2.5,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq 2.5 is not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-float-integral",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2.0,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq 2.0 is a float, not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-bool",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": true,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq true is a boolean, not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": null,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "seq is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-seq-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "seq is a required envelope field and is absent -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-seq-array",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": [],
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq [] is not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": {},
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq {} is not an integer -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-seq-huge-int",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 1000003,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq 1000003 is a valid integer but far outside this night's 1..N, so it is an impossible value -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "ts is a required envelope field and is absent -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-ts-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": null,
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "ts is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-ts-zulu",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00Z",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "Timestamps are always YYYY-MM-DDTHH:MM:SS+06:00, so a 'Z' offset is a malformed timestamp -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-wrong-offset",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+05:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "The documented offset is +06:00, so +05:00 is a malformed timestamp -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-no-offset",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "A timestamp without an offset is malformed -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-missing-seconds",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "Timestamps carry whole seconds, so YYYY-MM-DDTHH:MM+06:00 is malformed -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-date-only",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "A date without a time is not a timestamp -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-hour-24",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T24:00:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "24:00:00 is not a real clock time -> 400 INVALID_FIELD (malformed timestamp, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-feb-30",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-02-30T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "2026-02-30 is not a real date -> 400 INVALID_FIELD (malformed timestamp, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-month-13",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-13-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "Month 13 does not exist -> 400 INVALID_FIELD (malformed timestamp, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-fractional-seconds",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00.500+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "Timestamps are whole seconds -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-ts-number",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": 1767999000,
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "ts 1767999000 is a number, not a timestamp string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-received-at-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "received_at is a required envelope field and is absent -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-received-at-malformed",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00Z",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "received_at uses the same timestamp format, so a 'Z' offset is malformed -> 400 INVALID_FIELD (\u00a77.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "amount is required on TRANSFER and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": null,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "amount is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-amount-zero",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 0,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount must be positive whole Taka, so 0 is non-positive -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-negative",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": -1,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount must be positive whole Taka, so -1 is non-positive -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-float",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 1.5,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount is whole Taka, so 1.5 is a non-integer -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": "10",
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount '10' is a string, not an integer -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-bool",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": true,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount true is a boolean, not an integer -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-array",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": [],
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount [] is not an integer -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": {},
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "amount {} is not an integer -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-amount-huge-int",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 9007199254740993,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_ACCOUNT"
+  },
+  "why": "A whole number above 32 bits is a legal amount (RL \u00a71.4), so validation passes and the account check decides: A-1 is not in this night's accounts -> 400 UNKNOWN_ACCOUNT (\u00a78.4)."
+ },
+ {
+  "name": "puku-rail-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "SWIFT",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "rail 'SWIFT' is not one of NPSB/BEFTN/RTGS/INTERNAL -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-rail-lowercase",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "npsb",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "Enum values must match exactly and are upper case, so 'npsb' is an unknown rail -> 400 INVALID_FIELD (\u00a78.2, \u00a78.4)."
+ },
+ {
+  "name": "puku-rail-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": null,
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "rail is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-rail-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "rail is a required field of TRANSFER and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-rail-number",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": 1,
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "rail 1 is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-segment-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "STUDENT_X",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "segment 'STUDENT_X' is not one of the six listed segments -> 400 INVALID_FIELD (\u00a77.5, \u00a78.4)."
+ },
+ {
+  "name": "puku-segment-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": null,
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "customer.segment is a nested required field present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-age-band-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "70+",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "age_band '70+' is not one of 18-25/26-35/36-45/46-59/60+ -> 400 INVALID_FIELD (\u00a77.5, \u00a78.4)."
+ },
+ {
+  "name": "puku-age-band-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "customer.age_band is a required field of the customer block and is absent -> 400 MISSING_FIELD (\u00a77.5, \u00a78.4)."
+ },
+ {
+  "name": "puku-account-age-days-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": "900",
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "customer.account_age_days '900' is a string, not an integer -> 400 INVALID_FIELD (\u00a77.5, \u00a78.4)."
+ },
+ {
+  "name": "puku-avg-monthly-out-negative",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": -1,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "customer.avg_monthly_out is a number of Taka and can be 0 but not negative -> 400 INVALID_FIELD (impossible value, \u00a77.5, \u00a78.4)."
+ },
+ {
+  "name": "puku-customer-id-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": null,
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "customer.id is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-customer-not-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": "C-1",
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "customer 'C-1' is not an object -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-counterparty-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "counterparty is required on TRANSFER and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-counterparty-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": null,
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "counterparty is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-counterparty-not-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": "X-9",
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "counterparty 'X-9' is not an object -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-first-seen-key-absent",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N"
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "counterparty.first_seen: the key itself is required (\u00a77.6), so an absent key -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-first-seen-bad-date",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": "2026-02-30"
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "first_seen must be a real YYYY-MM-DD date, and 2026-02-30 is not -> 400 INVALID_FIELD (\u00a77.6, \u00a78.4)."
+ },
+ {
+  "name": "puku-first-seen-timestamp",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": "2026-12-01T00:00:00+06:00"
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "first_seen is a date (YYYY-MM-DD), not a timestamp -> 400 INVALID_FIELD (\u00a77.6, \u00a78.4)."
+ },
+ {
+  "name": "puku-memo-number",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": 5
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "memo is free text (a string), so 5 is a wrong type -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-memo-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": {}
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "memo {} is not a string -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-account-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-404",
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_ACCOUNT"
+  },
+  "why": "A money event's account_id must be in config.accounts and A-404 is not -> 400 UNKNOWN_ACCOUNT (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-account-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": null,
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "account_id is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-account-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "account_id is required on a money event and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-account-number",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": 1,
+   "amount": 100,
+   "rail": "NPSB",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "X-9",
+    "bank": "City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "account_id 1 is not a string -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-internal-counterparty-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "TRANSFER",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "rail": "INTERNAL",
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "counterparty": {
+    "account_id": "A-404",
+    "bank": "Byte City Bank",
+    "name": "N",
+    "first_seen": null
+   },
+   "memo": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_ACCOUNT"
+  },
+  "why": "On INTERNAL the counterparty account must be one of the night's accounts, and A-404 is not -> 400 UNKNOWN_ACCOUNT (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-login-success-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "LOGIN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "success": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "LOGIN.success is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-login-success-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "LOGIN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "success": "true"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "LOGIN.success is a boolean; the string 'true' is the wrong type -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-login-geo-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "LOGIN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "device_id": "D-1",
+   "success": true
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "LOGIN.geo is required and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-login-device-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "LOGIN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "device_id": null,
+   "geo": "Dhaka",
+   "success": true
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "LOGIN.device_id is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-device-change-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "DEVICE_CHANGE",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "old_device_id": "D-0"
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "DEVICE_CHANGE.new_device_id is required and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-password-reset-method-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "PASSWORD_RESET",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "device_id": "D-1",
+   "method": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "PASSWORD_RESET.method is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-sim-swap-customer-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "SIM_SWAP",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00"
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "SIM_SWAP needs the customer block and it is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-beneficiary-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "BENEFICIARY_ADD",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "BENEFICIARY_ADD.beneficiary is required and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-card-entry-mode-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "CARD_TXN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "card_id": "K-1",
+   "merchant": {
+    "id": "M-1",
+    "category": "GROCERY",
+    "country": "BD"
+   },
+   "entry_mode": "ONLINE_X"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "CARD_TXN.entry_mode must be ONLINE or POS; 'ONLINE_X' is an unknown enum -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-card-merchant-country-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "CARD_TXN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "card_id": "K-1",
+   "merchant": {
+    "id": "M-1",
+    "category": "GROCERY",
+    "country": null
+   },
+   "entry_mode": "POS"
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "merchant.country is a required nested field present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-bill-pay-biller-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "BILL_PAY",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "biller_category": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "BILL_PAY.biller_category is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-mfs-agent-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "MFS_CASHOUT",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "agent_id": null,
+   "geo": "Dhaka"
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "MFS_CASHOUT.agent_id is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-salary-source-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "SALARY_CREDIT",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "SALARY_CREDIT.source is required and is absent -> 400 MISSING_FIELD (\u00a77.3, \u00a78.4)."
+ },
+ {
+  "name": "puku-remittance-source-country-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "REMITTANCE_IN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "account_id": "A-1",
+   "amount": 100,
+   "source_country": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "REMITTANCE_IN.source_country is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-verdict-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "ANALYST_VERDICT",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "ref_seq": 2,
+   "verdict": "MAYBE"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "ANALYST_VERDICT.verdict must be FRAUD or LEGIT; 'MAYBE' is an unknown enum -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-verdict-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "ANALYST_VERDICT",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "ref_seq": 2,
+   "verdict": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "ANALYST_VERDICT.verdict is required and is present with the value null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-ref-seq-zero",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "ANALYST_VERDICT",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "ref_seq": 0,
+   "verdict": "FRAUD"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "ref_seq names an earlier event, so it must be >= 1; 0 is an impossible value -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-ref-seq-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-val",
+   "seq": 2,
+   "type": "ANALYST_VERDICT",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "ref_seq": "2",
+   "verdict": "FRAUD"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "ref_seq '2' is a string, not an integer -> 400 INVALID_FIELD (\u00a77.4, \u00a78.4)."
+ },
+ {
+  "name": "puku-login-unknown-session",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-never-2",
+   "seq": 2,
+   "type": "LOGIN",
+   "ts": "2026-12-10T22:10:00+06:00",
+   "received_at": "2026-12-10T22:10:00+06:00",
+   "customer": {
+    "id": "C-1",
+    "segment": "SALARIED",
+    "age_band": "26-35",
+    "account_age_days": 900,
+    "last_active_days": 1,
+    "avg_monthly_out": 20000,
+    "home_geo": "Rajshahi"
+   },
+   "device_id": "D-1",
+   "geo": "Dhaka",
+   "success": true
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_SESSION"
+  },
+  "why": "The session check comes before the type's own field checks, so a LOGIN for a session with no SESSION_START -> 400 UNKNOWN_SESSION (\u00a78.4)."
+ }
+]
