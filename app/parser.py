@@ -121,7 +121,7 @@ class Cond:
                    lambda m: f" {_list_op(m.group(1))} {self._list([])} ", s)
         item = (r"(?:the\s+number\s+" + NUM + r"|the\s+string\s+⟦q\d+⟧|⟦q\d+⟧|" + NUM
                 + r"|true|false|null|" + ENUM_WORDS + ")")
-        s = re.sub(r"\b(contains\s+any|(?:is\s+|are\s+)?none|(?:is\s+|are\s+)?one)\s+of\s+"
+        s = re.sub(r"\b(contains\s+any|(?:is\s+|are\s+)?none|(?:is\s+|are\s+)?one)\s+of\b\s*"
                    r"(?:these|the\s+following)?(?:\s+(?:values|words|strings|phrases|items|"
                    r"countries|categories))?(?:\s*,\s*ignoring\s+case)?\s*:?\s*"
                    r"(" + item + r"(?:\s*(?:,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)" + item + r")*)",
@@ -443,7 +443,10 @@ class Leaf:
                 r"last|recent|previous|minutes|since|memo|already", d):
             return None
         want = {"types": types, "window": self.window}
+        recent = re.search(r"latest|\blast\b|previous|earlier|most\s+recent|before\s+this", d)
         if re.search(r"\bmemo\b|\bnote\b|\bmessage\b|\breference\b", d):
+            if not recent:
+                return None  # the current event's own memo
             want["agg"], want["field"] = "last", "memo"
         elif re.search(r"\bmethod\b|how\s+(?:the\s+)?password\s+was\s+reset|reset\s+(?:by|via|through)", d) \
                 and "PASSWORD_RESET" in types and not re.search(r"minute", d):
@@ -486,7 +489,10 @@ class Leaf:
             want["filt"] = None
         want["include"] = "includingthisone" in d
         keys = self.keys()
-        return _match_feature(want, keys)
+        found = _match_feature(want, keys)
+        if found is None and (self.window is not None or recent):
+            return UNDEFINED  # clearly a history feature, but not one the table defines
+        return found
 
     def keys(self):
         d = self.desc
@@ -678,7 +684,10 @@ def _match_feature(want, keys):
         if loose:
             return UNDEFINED
     if not cands:
-        for relax in (["include"], ["filt"], ["include", "filt"], ["types"], ["types", "include"]):
+        relaxations = [["include"], ["filt"], ["include", "filt"]]
+        if want["types"] != set(OUT):  # "outgoing payments" is always said in full: never relax it
+            relaxations += [["types"], ["types", "include"]]
+        for relax in relaxations:
             cands = pick([c for c in checks if c not in relax])
             if cands:
                 break

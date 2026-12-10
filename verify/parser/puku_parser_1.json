@@ -1,0 +1,532 @@
+[
+ {
+  "text": "When the number of outgoing payments (a transfer, MFS cash-out, card payment or bill payment) from the same account in the 60 minutes before this one is at least 6, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "f.out_cnt_60m",
+    "op": "gte",
+    "value": 6
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "The 60-minute outgoing count is its own keyword f.out_cnt_60m; f.out_count_60m does not exist."
+ },
+ {
+  "text": "If the total amount of outgoing payments (a transfer, MFS cash-out, card payment or bill payment) from the same account in the 90 minutes before this one is 120000 Taka or more, decline it as mule activity and freeze the account, and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "f.out_sum_90m",
+    "op": "gte",
+    "value": 120000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "why": "A sum over the four outgoing kinds in a 90-minute window is f.out_sum_90m; the current event does not count."
+ },
+ {
+  "text": "If the total amount of outgoing payments (a transfer, MFS cash-out, card payment or bill payment) from the same account in the 30 minutes before this one, this one included, is 60000 Taka or more, decline it as mule activity, freeze the account, and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "f.out_sum_30m_inc",
+    "op": "gte",
+    "value": 60000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "why": "'This one included' distinguishes f.out_sum_30m_inc from f.out_sum_30m, which does not count the current event."
+ },
+ {
+  "text": "If the largest amount among the card payments made with the same card in the 120 minutes before this one, this one included, is 25000 Taka or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "f.card_max_120m",
+    "op": "gte",
+    "value": 25000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "The 120-minute card maximum counts the current event when it qualifies, unlike the 30-minute maximum."
+ },
+ {
+  "text": "If the largest amount among the card payments made with the same card in the 30 minutes before this one is 9000 Taka or more, decline it as card testing and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "f.card_max_30m",
+    "op": "gte",
+    "value": 9000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "The 30-minute card maximum does not count the current event, so it is f.card_max_30m and not f.card_max_120m."
+ },
+ {
+  "text": "If the number of different MFS agents that paid cash-outs from the same account in the 90 minutes before this one, this one included, is 2 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "f.agents_90m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "'Different' values of the paying agent over 90 minutes, current included = f.agents_90m."
+ },
+ {
+  "text": "If the number of different accounts that sent transfers to the same payee account in the 60 minutes before this one, not counting this one, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "f.payers_60m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "'Not counting this one' picks f.payers_60m, the 60-minute distinct-payers count that excludes the current event."
+ },
+ {
+  "text": "If the memo of the latest earlier outgoing payment (a transfer, MFS cash-out, card payment or bill payment) from the same account is \"পুরস্কার\", decline it as a social engineering scam and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "undefined",
+    "op": "eq",
+    "value": "পুরস্কার"
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "SOCIAL_ENGINEERING_SCAM",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "The latest memo over all four outgoing kinds is f.last_out_memo; f.last_memo covers transfers only. The Bangla word is kept exactly. | builder correction: f.last_out_memo covers transfers + MFS cash-outs only; no keyword covers all four kinds -> undefined (RL §2, §1.6 item 5)"
+ },
+ {
+  "text": "If the method of the customer's latest earlier password reset is \"CALL_CENTER\", decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "f.last_reset_method",
+    "op": "eq",
+    "value": "CALL_CENTER"
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "The method of the latest earlier reset is the feature f.last_reset_method, not the event field event.method."
+ },
+ {
+  "text": "If the new device of the customer's latest earlier device change is \"D-91\", hold it for the analysts as an account takeover and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "f.new_device",
+    "op": "eq",
+    "value": "D-91"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "The new device of the latest earlier device change is the feature f.new_device, not event.new_device_id."
+ },
+ {
+  "text": "If the customer's latest earlier failed login was 20 minutes ago or less, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "f.mins_since_fail",
+    "op": "lte",
+    "value": 20
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "Minutes since the latest earlier FAILED login is f.mins_since_fail; a successful login is f.mins_since_login."
+ },
+ {
+  "text": "If either both the transfer is sent by RTGS and the amount is 30000 Taka or more, or the customer has added this payee as a beneficiary 10 minutes ago or less, decline it as an account takeover, freeze the account, and don't check any further rules.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact": "event.rail",
+        "op": "eq",
+        "value": "RTGS"
+       },
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 30000
+       }
+      ]
+     },
+     {
+      "fact": "counterparty.mins_since_beneficiary_add",
+      "op": "lte",
+      "value": 10
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "why": "'either ... or both ... and ...' is a three-level nest: any of [all of [rail, amount], beneficiary-minutes]; the rail is a published enum said in plain words."
+ },
+ {
+  "text": "If it is not the case that either the amount is more than 100000 Taka or the payee has been confirmed as a fraudster by the bank's analysts, decline it as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "not": {
+     "any": [
+      {
+       "fact": "event.amount",
+       "op": "gt",
+       "value": 100000
+      },
+      {
+       "fact": "counterparty.confirmed_fraud",
+       "op": "eq",
+       "value": true
+      }
+     ]
+    }
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "'It is not the case that' is said once and covers the whole 'either ... or ...' group."
+ },
+ {
+  "text": "If the customer's account was opened 90 days ago or less, and the customer was last active before tonight 30 days ago or more. Decline it as a dormant reactivation and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.customer.account_age_days",
+      "op": "lte",
+      "value": 90
+     },
+     {
+      "fact": "event.customer.last_active_days",
+      "op": "gte",
+      "value": 30
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "DORMANT_REACTIVATION",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "A two-sentence rule: the first sentence gives the two conditions joined by 'and', the second gives the outcome once."
+ },
+ {
+  "text": "If the customer's segment is one of: \"STUDENT\", \"SALARIED\", and it is not the case that the amount is less than 1000 Taka, hold it for the analysts with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.customer.segment",
+      "op": "in",
+      "value": [
+       "STUDENT",
+       "SALARIED"
+      ]
+     },
+     {
+      "not": {
+       "fact": "event.amount",
+       "op": "lt",
+       "value": 1000
+      }
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "A list of published enum values said in plain words and in order = in; 'it is not the case that' wraps the second child only."
+ },
+ {
+  "text": "If the amount is equal to the string \"7000\", decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "event.amount",
+    "op": "eq",
+    "value": "7000"
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "'The string \"7000\"' names the type, so the value is the string 7000 and never equals the integer amount."
+ },
+ {
+  "text": "If whether the transfer was made in the customer's home city equals the number 1, decline it as an account takeover and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "txn.geo_is_home",
+    "op": "eq",
+    "value": 1
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "A boolean fact compared with 'the number 1' never matches: booleans are not numbers."
+ },
+ {
+  "text": "If the card was used at a point of sale, decline it as card testing and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "event.entry_mode",
+    "op": "eq",
+    "value": "POS"
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "A published enum value said in plain words that fits exactly one value: POS."
+ },
+ {
+  "text": "If the customer is aged 46-59, hold it for the analysts as a dormant reactivation and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "event.customer.age_band",
+    "op": "eq",
+    "value": "46-59"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "DORMANT_REACTIVATION",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "An age band is a published enum; the text names one value, so it is eq on \"46-59\", not a numeric comparison."
+ },
+ {
+  "text": "If the memo contains any of these, ignoring case: \"পুরস্কার\", \"Bonus\", \"LOTTERY\", decline it as a social engineering scam, freeze the account, and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "event.memo",
+    "op": "contains_any",
+    "value": [
+     "পুরস্কার",
+     "Bonus",
+     "LOTTERY"
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "SOCIAL_ENGINEERING_SCAM",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "why": "contains_any keeps every element exactly, in the order the text says them; case folding and NFC happen at run time, not at compile time."
+ },
+ {
+  "text": "If the customer's device is missing or null, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "event.device_id",
+    "op": "is_missing",
+    "value": null
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "'is missing or null' = is_missing; the value is ignored and written null."
+ },
+ {
+  "text": "If the rail is none of an empty list of values, which is always true, hold it for the analysts with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "fact": "event.rail",
+    "op": "not_in",
+    "value": []
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "An empty list said as the convention says: not_in of an empty list is true when the fact is present, and false when the rail is missing."
+ },
+ {
+  "text": "If all of an empty list of conditions are met, which is always true, approve it with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": []
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "An empty group said as the convention says: all of an empty list is always true."
+ },
+ {
+  "text": "Decline it as mule activity, freeze the account and don't check any further rules if the rail is BEFTN.",
+  "expect": {
+   "when": {
+    "fact": "event.rail",
+    "op": "eq",
+    "value": "BEFTN"
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "why": "Outcome first: the decision, the reason, the freeze and the stop are all said before the condition."
+ },
+ {
+  "text": "Hold it for the analysts as an account takeover, and don't check any further rules, when the amount is 75000 Taka or more.",
+  "expect": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 75000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "Outcome first, condition last; freeze is not said, so it is false."
+ },
+ {
+  "text": "If the customer's trust score is more than 70, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "undefined",
+    "op": "gt",
+    "value": 70
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "A trust score is not in the keyword table, so the fact is undefined and reads missing."
+ },
+ {
+  "text": "If the number of outgoing payments (a transfer, MFS cash-out, card payment or bill payment) from the same account in the 40 minutes before this one is 2 or more, decline it as mule activity and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "undefined",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "No 40-minute outgoing count exists (10/15/20/25/30, and 60 as out_cnt_60m), so the fact is undefined."
+ },
+ {
+  "text": "If the number of card payments made with the same card in the 45 minutes before this one is 2 or more, decline it as card testing and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "undefined",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "why": "No 45-minute card count exists (5/10/15/30), so the fact is undefined and reads missing."
+ }
+]
