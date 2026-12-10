@@ -96,6 +96,13 @@ class Cond:
 
     def protect(self):
         s = self.t
+        # list heads said with "must": "all of these must hold before you :" / "both of these must be true:"
+        s = re.sub(r"\b(all|both|any(?:\s+one)?|one|each)\s+of\s+(these|the\s+following)\s+(?:must|should|need\s+to)"
+                   r"(?:\s+all)?(?:\s+(?:be\s+true|hold|apply|be\s+met))?(?:\s+before\s+you)?\s*:",
+                   lambda m: ("all" if m.group(1) in ("all", "both", "each") else "any one") + " of these are true:", s)
+        # back-reference left after a two-sentence outcome: "... and when that is so"
+        s = re.sub(r"(?:,?\s*\band)?\s*\b(?:when|if|while|whenever)\s+(?:that|this|it|so)\s+(?:is\s+so|holds|"
+                   r"is\s+the\s+case|is\s+true|happens)\b\s*,?", " ", s)
         s = re.sub(r"(?:is\s+|are\s+)?(?:missing\s+or\s+null|null\s+or\s+missing)", " missingornull ", s)
         # keyword-table style relative clauses: "logins ... whose success is false, whose time is in the ..."
         s = re.sub(r"\bwhose\s+success\s+(?:is|was)\s+(?:false|not\s+true)\b", " failed ", s)
@@ -618,8 +625,6 @@ class Leaf:
         if re.search(r"\blogin\b|\blog\s+in\b", d) and re.search(r"worked|work|succe|fail", d):
             ok = not re.search(r"did\s+not|didn't|not\s+work|fail|unsuccess", d)
             return boolean("event.success", ok)
-        if re.search(r"^(?:the\s+|this\s+)?customer(?:'s\s+id)?$", d):
-            return "event.customer.id", op or "eq", value
         if re.search(r"^(?:the\s+|this\s+)?customer's\s+(?:own\s+)?account$", d):
             return "event.account_id", op or "eq", value
         if re.search(r"payee|recipient|counterparty", d):
@@ -646,7 +651,13 @@ class Leaf:
         if re.search(r"\bgeo\b|made\s+(?:in|from|at)|location|\bcity\b|\bdistrict\b|\bplace\b|\bwhere\b|"
                      r"\bfrom\b", d) and strings:
             return "event.geo", op or "eq", value
-        if re.search(r"customer(?:'s)?\s+(?:id|identifier)|customer\s+is\s+⟦", d):
+        if re.search(r"customer(?:'s)?\s+(?:id|identifier)|customer\s+is\s+⟦", d) or \
+                re.search(r"^(?:the\s+|this\s+)?customer$", d):
+            vals = value if isinstance(value, list) else [value]
+            if vals and all(v in SEGMENTS for v in vals):
+                return "event.customer.segment", op or "eq", value
+            if vals and all(v in AGE_BANDS for v in vals):
+                return "event.customer.age_band", op or "eq", value
             return "event.customer.id", op or "eq", value
         if re.search(r"account\s+(?:id|identifier|number)|own\s+account|source\s+account", d):
             return "event.account_id", op or "eq", value
@@ -701,6 +712,10 @@ class Leaf:
         if op in (None, "eq") and isinstance(code, str):
             return fact, "eq", code
         return fact, op or "eq", value if value is not None else code
+
+
+SEGMENTS = {"STUDENT", "SALARIED", "BUSINESS", "ELDERLY", "EXPAT_FAMILY", "GENERAL"}
+AGE_BANDS = {"18-25", "26-35", "36-45", "46-59", "60+"}
 
 
 def _match_feature(want, keys):
