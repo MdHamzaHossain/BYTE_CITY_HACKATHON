@@ -99,15 +99,15 @@ class Cond:
         s = re.sub(r"(?:is\s+|are\s+)?(?:missing\s+or\s+null|null\s+or\s+missing)", " missingornull ", s)
         s = re.sub(r",?\s*\b(?:not\s+counting|excluding|without\s+counting|leaving\s+out)\s+"
                    r"(?:this|the\s+current)(?:\s+(?:one|event|payment|transfer|cash-?\s?out))?\s*,?",
-                   " excludingthisone ", s)
+                   _aside(" excludingthisone "), s)
         s = re.sub(r",?\s*\b(?:including|counting|together\s+with|as\s+well\s+as|plus)\s+"
                    r"(?:this|the\s+current)(?:\s+(?:one|event|payment|transfer|cash-?\s?out|card\s+payment))?"
                    r"(?:\s+(?:itself|too|as\s+well))?\s*,?|,?\s*\b(?:with\s+)?this\s+(?:one|event|payment|transfer|"
                    r"cash-?\s?out|card\s+payment|bill\s+payment|login)\s+(?:included|counted|also\s+counted|"
-                   r"also\s+counts|counts\s+too|counting)\s*,?", " includingthisone ", s)
+                   r"also\s+counts|counts\s+too|counting)\s*,?", _aside(" includingthisone "), s)
         s = re.sub(r",?\s*\b(?:rounded\s+down|whole\s+minutes\s+rounded\s+down|both\s+ends\s+(?:of\s+the\s+window\s+)?"
                    r"included|counted\s+on\s+a\s+calendar\s+in\s+dhaka|on\s+a\s+calendar\s+in\s+dhaka|"
-                   r"by\s+the\s+dhaka\s+clock)\b\s*,?", " ", s)
+                   r"by\s+the\s+dhaka\s+clock)\b\s*,?", _aside(" "), s)
         s = re.sub(r"\s+or\s+(?:more|greater|higher|older|above)\b", " ormore", s)
         s = re.sub(r"\s+or\s+(?:less|fewer|lower|younger|below)\b", " orless", s)
         s = re.sub(r"\(([^()]*)\)", self._paren, s)
@@ -147,6 +147,16 @@ class Cond:
         raw = re.findall(r"the\s+number\s+" + NUM + r"|the\s+string\s+⟦q\d+⟧|⟦q\d+⟧|"
                          + NUM + r"|true|false|null|" + ENUM_WORDS, m.group(2))
         return f" {op} {self._list(raw)} "
+
+
+def _aside(replacement):
+    """Drop an aside; keep a trailing comma unless the aside was wrapped in commas."""
+    def sub(m):
+        text = m.group(0)
+        if text.rstrip().endswith(",") and not text.lstrip().startswith(","):
+            return replacement + ", "
+        return replacement
+    return sub
 
 
 def _list_op(word):

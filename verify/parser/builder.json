@@ -733,5 +733,51 @@
    "stop": false
   },
   "why": "builder corpus"
+ },
+ {
+  "text": "Decline it as a social engineering scam and keep checking the rest when all of these are true: this customer added this payee as a beneficiary 10 minutes ago or less, the customer first paid this payee 3 days ago or less counted on a calendar in Dhaka, the place this payment was made is exactly the customer's usual city, the hour on a clock in Dhaka is 23, the amount as a percentage of the customer's average monthly outgoing amount, rounded down, is 0 or more, and the number of different accounts that made transfers to the same payee account in the 60 minutes before this one, not counting this one, is 0 or more.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "counterparty.mins_since_beneficiary_add",
+      "op": "lte",
+      "value": 10
+     },
+     {
+      "fact": "counterparty.first_seen_days",
+      "op": "lte",
+      "value": 3
+     },
+     {
+      "fact": "txn.geo_is_home",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "fact": "txn.hour",
+      "op": "eq",
+      "value": 23
+     },
+     {
+      "fact": "txn.amount_pct_of_monthly_avg",
+      "op": "gte",
+      "value": 0
+     },
+     {
+      "fact": "f.payers_60m",
+      "op": "gte",
+      "value": 0
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "SOCIAL_ENGINEERING_SCAM",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "why": "regression: asides with and without surrounding commas (teammate M3)"
  }
 ]
