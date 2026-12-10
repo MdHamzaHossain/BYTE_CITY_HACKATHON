@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 
 def send(base, method, path, body=None, timeout=TIMEOUT_S):
     """Return (status, parsed_json_or_None, raw_text, milliseconds)."""
-    data = body.encode("utf-8") if isinstance(body, str) else body
+    # surrogateescape lets a case carry deliberately invalid UTF-8 bytes in raw_body
+    data = body.encode("utf-8", "surrogateescape") if isinstance(body, str) else body
     req = urllib.request.Request(base + path, data=data, method=method,
                                  headers={"Content-Type": "application/json"})
     start = time.perf_counter()
