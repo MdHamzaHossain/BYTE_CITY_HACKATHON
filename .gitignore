@@ -1,0 +1,21 @@
+# --- secrets & local environment ---
+.env
+.venv/
+__pycache__/
+*.db
+# --- AI agent kit: local working files, never pushed ---
+AGENTS.md
+CLAUDE.md
+KIT_README.md
+.github/copilot-instructions.md
+.kiro/
+.agents/
+notes/
+reviews/
+problem.md
+contract.md
+promptLog.md
+problemset/
+# --- contest material and handover notes, local only ---
+problemset/
+handover.md
