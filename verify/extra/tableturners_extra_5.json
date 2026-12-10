@@ -132,8 +132,7 @@
     "body": {
      "decision": "DECLINE",
      "reason_codes": [
-      "ACCOUNT_TAKEOVER",
-      "SOCIAL_ENGINEERING_SCAM"
+      "ACCOUNT_TAKEOVER"
      ],
      "matched_rules": [
       "F1",
@@ -144,7 +143,7 @@
      "facts": {},
      "explanation": ""
     },
-    "why": "F1 DECLINE + F3 HOLD -> DECLINE; F1 has no freeze -> actions []. No money effect."
+    "why": "F1 DECLINE + F3 HOLD -> DECLINE; F1 has no freeze -> actions []. No money effect. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -180,8 +179,7 @@
      "decision": "DECLINE",
      "reason_codes": [
       "ACCOUNT_TAKEOVER",
-      "MULE_ACTIVITY",
-      "SOCIAL_ENGINEERING_SCAM"
+      "MULE_ACTIVITY"
      ],
      "matched_rules": [
       "F1",
@@ -198,7 +196,7 @@
      "facts": {},
      "explanation": ""
     },
-    "why": "Two DECLINE rules, only F2 freezes -> any matched freeze -> FREEZE A-2."
+    "why": "Two DECLINE rules, only F2 freezes -> any matched freeze -> FREEZE A-2. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -408,8 +406,7 @@
     "body": {
      "decision": "DECLINE",
      "reason_codes": [
-      "ACCOUNT_TAKEOVER",
-      "SOCIAL_ENGINEERING_SCAM"
+      "ACCOUNT_TAKEOVER"
      ],
      "matched_rules": [
       "F1",
@@ -420,7 +417,7 @@
      "facts": {},
      "explanation": ""
     },
-    "why": "Available exactly 6000 -> passes step 3. F1+F3 -> DECLINE without freeze."
+    "why": "Available exactly 6000 -> passes step 3. F1+F3 -> DECLINE without freeze. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",

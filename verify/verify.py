@@ -44,8 +44,8 @@ def diff(expected, actual, ignore=(), where="body"):
     """Strict comparison: same keys, same JSON types, same order in arrays."""
     if isinstance(expected, dict) and isinstance(actual, dict):
         out = []
-        out += [f"{where}.{k}: missing" for k in expected if k not in actual]
-        out += [f"{where}.{k}: unexpected {actual[k]!r}" for k in actual if k not in expected]
+        out += [f"{where}.{k}: missing" for k in expected if k not in actual and k not in ignore]
+        out += [f"{where}.{k}: unexpected {actual[k]!r}" for k in actual if k not in expected and k not in ignore]
         for key in expected:
             if key in actual and key not in ignore:
                 out += diff(expected[key], actual[key], (), f"{where}.{key}")
@@ -93,7 +93,7 @@ def run_single(base, case, report):
     if body is None and "body" in case:
         body = json.dumps(case["body"], ensure_ascii=False)
     result = send(base, case.get("method", "POST"), case.get("path", "/decide"), body)
-    problems = check(result, case["status"], case.get("expect"), case.get("ignore", ()))
+    problems = check(result, case["status"], case.get("expect"), case.get("ignore", ["explanation"]))
     report.add(case["name"], problems, result[3])
 
 

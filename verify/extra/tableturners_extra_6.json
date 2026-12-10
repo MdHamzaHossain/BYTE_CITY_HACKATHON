@@ -253,7 +253,6 @@
     "body": {
      "decision": "DECLINE",
      "reason_codes": [
-      "SOCIAL_ENGINEERING_SCAM",
       "ACCOUNT_TAKEOVER"
      ],
      "matched_rules": [
@@ -267,7 +266,7 @@
      },
      "explanation": ""
     },
-    "why": "P2 HOLD + P3 DECLINE -> DECLINE, no freeze, no debit."
+    "why": "P2 HOLD + P3 DECLINE -> DECLINE, no freeze, no debit. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -525,7 +524,6 @@
     "body": {
      "decision": "DECLINE",
      "reason_codes": [
-      "SOCIAL_ENGINEERING_SCAM",
       "ACCOUNT_TAKEOVER"
      ],
      "matched_rules": [
@@ -539,7 +537,7 @@
      },
      "explanation": ""
     },
-    "why": "A-1 available is exactly 40000 (seq10's 20000 never arrived) -> rules: P2+P3 -> DECLINE."
+    "why": "A-1 available is exactly 40000 (seq10's 20000 never arrived) -> rules: P2+P3 -> DECLINE. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",

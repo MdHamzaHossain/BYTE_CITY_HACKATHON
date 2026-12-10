@@ -1,0 +1,2081 @@
+[
+ {
+  "name": "pk2-rule-order",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Evaluation order: lower priority is evaluated first, ties are broken by id in ascending codepoint order, disabled rules are skipped completely (not compiled, and their facts are not reported), and stop only takes effect when the rule actually matches.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-order",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 200000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-Z",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the amount is 5000 Taka or more, decline it as an account takeover and don't check any further rules."
+        },
+        {
+         "id": "R-A",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the amount is 5000 Taka or more, hold it for the analysts as mule activity and keep checking the rest."
+        },
+        {
+         "id": "R-M",
+         "priority": 20,
+         "enabled": false,
+         "text": "If the amount is 1 Taka or more, decline it as a social engineering scam and freeze the account and don't check any further rules."
+        },
+        {
+         "id": "R-B",
+         "priority": 40,
+         "enabled": true,
+         "text": "If the customer's segment is one of these: \"SALARIED\", hold it for the analysts as card testing and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-M is disabled so it is never compiled and the amount it reads is not reported; the only reportable fact is R-B's event.customer.segment, which is an event field and is never echoed, so no facts are reported at all."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-order",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-A",
+      "R-Z"
+     ],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {}
+    },
+    "why": "R-A and R-Z share priority 30, so the tie is broken by id and R-A is evaluated first; both match on 5000, R-A keeps going and R-Z stops; DECLINE beats HOLD, the reasons keep evaluation order, and R-M (disabled) never matches. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-order",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "CARD_TESTING"
+     ],
+     "matched_rules": [
+      "R-B"
+     ],
+     "actions": [],
+     "balance_after": 199900,
+     "facts": {}
+    },
+    "why": "100 is below the 5000 threshold, so R-A and R-Z do not match; R-B matches on the segment and, having no stop, the evaluation ends normally with the HOLD."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-order",
+     "seq": 4,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-multi-match",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Several rules match: the most severe decision wins, reason_codes carries the reasons of every matched rule in evaluation order with duplicates removed and NONE dropped, and matched_rules lists the matched rules in that same order.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-multi-match",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 200000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-1",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 1000 Taka or more, decline it as an account takeover and don't check any further rules."
+        },
+        {
+         "id": "R-2",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the amount is 500 Taka or more, hold it for the analysts as a social engineering scam and keep checking the rest."
+        },
+        {
+         "id": "R-3",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the amount is 500 Taka or more, hold it for the analysts as a social engineering scam and keep checking the rest."
+        },
+        {
+         "id": "R-4",
+         "priority": 40,
+         "enabled": true,
+         "text": "If the amount is 5000 Taka or more, approve it with no fraud reason and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "All four rules read the amount, which is an event field, so no facts are reported."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-multi-match",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 600,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-2",
+      "R-3"
+     ],
+     "actions": [],
+     "balance_after": 199400,
+     "facts": {}
+    },
+    "why": "600 clears R-2 and R-3 but not R-1 (1000) and not R-4 (5000); R-2 stops nothing and R-3 matches with the same reason, so the duplicate is collapsed to one code while both ids stay in matched_rules."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-multi-match",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 2000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-1"
+     ],
+     "actions": [],
+     "balance_after": 199400,
+     "facts": {}
+    },
+    "why": "2000 clears R-1, R-2 and R-3; R-1 stops the walk but its own reason and the later HOLD reasons are all collected; DECLINE is the most severe decision and the reasons keep evaluation order. | auditor fix: R-1 matches and says \"don't check any further rules\", so R-2/R-3 are never evaluated -> DECLINE [\"ACCOUNT_TAKEOVER\"], matched [\"R-1\"] (was [R-1,R-2,R-3] with SES)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-multi-match",
+     "seq": 4,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-update",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [
+   {
+    "kind": "ooo",
+    "order": [
+     5,
+     4
+    ]
+   }
+  ],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "A RULES_UPDATE mid-night replaces the ruleset wholesale: the old rules are gone, the history is kept, and each event is judged by the ruleset in force at its own seq turn even when two events arrive out of order.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 200000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-OLD",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 1000 Taka or more, decline it as an account takeover and don't check any further rules."
+        },
+        {
+         "id": "R-OLD2",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the amount is 2000 Taka or more, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-OLD"
+     ],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {}
+    },
+    "why": "Under the version V-1 ruleset, 1500 clears R-OLD (1000) which stops the walk, so R-OLD2 is never evaluated and only one reason is reported."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 3,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-NEW",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 1000 Taka or more, hold it for the analysts as card testing and keep checking the rest."
+       },
+       {
+        "id": "R-NEW2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the amount is 4000 Taka or more, decline it as a social engineering scam and don't check any further rules."
+       },
+       {
+        "id": "R-NEW3",
+        "priority": 30,
+        "enabled": false,
+        "text": "If the amount is 1 Taka or more, decline it as mule activity and don't check any further rules."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "The update replaces the whole ruleset: R-OLD and R-OLD2 are gone from now on, and the new disabled rule R-NEW3 is not compiled so its fact is not reported."
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "CARD_TESTING"
+     ],
+     "matched_rules": [
+      "R-NEW"
+     ],
+     "actions": [],
+     "balance_after": 198500,
+     "facts": {}
+    },
+    "why": "Under V-2 the same 1500 no longer declines: R-OLD is gone, R-NEW holds it for card testing and R-NEW2 needs 4000, so the decision changes to HOLD and 1500 is reserved. | auditor fix: balance_after 199900 -> 198500: HOLD reserves 1500 from 200000 (seq2 was DECLINE) -> 198500."
+   },
+   {
+    "wave": "ooo",
+    "block": 0,
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-NEW",
+      "R-NEW2"
+     ],
+     "actions": [],
+     "balance_after": 198500,
+     "facts": {}
+    },
+    "why": "5000 clears both R-NEW and R-NEW2; R-NEW has no stop so R-NEW2 is also evaluated and stops; DECLINE is the most severe and the reasons keep evaluation order. | auditor fix: balance_after 199900 -> 198500: DECLINE has no money effect -> stays 198500. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:40:00+06:00",
+     "received_at": "2026-12-10T22:40:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 3000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "CARD_TESTING"
+     ],
+     "matched_rules": [
+      "R-NEW"
+     ],
+     "actions": [],
+     "balance_after": 195500,
+     "facts": {}
+    },
+    "why": "3000 clears R-NEW but not R-NEW2 (4000), so one match, one reason, HOLD. | auditor fix: balance_after 196900 -> 195500: HOLD reserves 3000 from 198500 -> 195500."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-update",
+     "seq": 7,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:45:00+06:00",
+     "received_at": "2026-12-10T22:45:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-empty",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "An empty rule list means no rule can match, so every money event falls through to the default decision and the default reason; an empty ruleset also reports no facts at all.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-empty",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "HOLD",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-empty",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 7000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 93000,
+     "facts": {}
+    },
+    "why": "There is no rule to match, so the default decision HOLD is used with the default reason NONE; no facts are reported because no enabled rule reads any fact. | auditor fix: money body was missing balance_after and facts: HOLD reserves 7000 -> 93000; reached step 4, no rule reads anything -> facts {}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-empty",
+     "seq": 3,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "The update installs another empty ruleset with a different default decision."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-empty",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 7000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 86000,
+     "facts": {}
+    },
+    "why": "Still no rule, but now the default is APPROVE, so the same 7000 is approved and debited from 100000 to 93000. | auditor fix: money body was missing balance_after and facts: APPROVE debits 7000 from 93000 -> 86000; facts {}."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-empty",
+     "seq": 5,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-unparsable",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "A rule that cannot be understood never matches: a rule that mentions something the keyword table does not define reads a missing fact, and a leaf on a missing fact is false. The rest of the ruleset still runs, and the undefined names are not reported in facts.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-unparsable",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-UNK",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the customer's risk score is 80 or more, decline it as an account takeover, freeze the account and don't check any further rules."
+        },
+        {
+         "id": "R-UNK2",
+         "priority": 15,
+         "enabled": true,
+         "text": "If this account already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 45 minutes before this one, decline it as mule activity, freeze the account and don't check any further rules."
+        },
+        {
+         "id": "R-A",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the amount is 2000 Taka or more, hold it for the analysts as mule activity and keep checking the rest."
+        },
+        {
+         "id": "R-B",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, decline it as a social engineering scam and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "R-UNK reads a risk score and R-UNK2 a 45-minute outgoing-payment count; neither is in the keyword table, so both are undefined and neither is reported in facts. The only reportable fact is R-B's f.out_count_10m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-unparsable",
+     "seq": 2,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 49500,
+     "facts": {
+      "f.out_count_10m": 0
+     }
+    },
+    "why": "R-UNK and R-UNK2 can never match, R-A needs 2000 and R-B needs one earlier outgoing payment, so nothing matches -> the default APPROVE with [\"NONE\"]."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-unparsable",
+     "seq": 3,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-B"
+     ],
+     "actions": [],
+     "balance_after": 49500,
+     "facts": {
+      "f.out_count_10m": 1
+     }
+    },
+    "why": "One earlier outgoing payment -> R-B matches and stops; R-UNK and R-UNK2 stay unmatched even though R-UNK would have frozen had it been understood; R-B has no freeze, so no action and no money effect."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-unparsable",
+     "seq": 4,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 2500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-A",
+      "R-B"
+     ],
+     "actions": [],
+     "balance_after": 49500,
+     "facts": {
+      "f.out_count_10m": 2
+     }
+    },
+    "why": "R-UNK and R-UNK2 still never match even though two outgoing payments happened inside 45 minutes, because no 45-minute count exists; R-A matches (2500) and continues, R-B matches and stops -> DECLINE beats HOLD, both reasons kept in order, no freeze so the account is not frozen and the balance is unchanged. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-unparsable",
+     "seq": 5,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-strict-types",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Strict JSON types: a boolean is not the number 1, a number is not the string \"7000\", a null fact is missing so eq null is always false, and a fact that is null or a string never satisfies a numeric comparison.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-strict-types",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 200000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 5000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BOOL",
+         "priority": 10,
+         "enabled": true,
+         "text": "If whether this is a transfer to a payee this customer has never paid before equals the number 1, decline it as a social engineering scam and keep checking the rest."
+        },
+        {
+         "id": "R-NULLEQ",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the date this customer first paid this payee equals null, decline it as a social engineering scam and keep checking the rest."
+        },
+        {
+         "id": "R-STR",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the amount is equal to the string \"7000\", hold it for the analysts as mule activity and keep checking the rest."
+        },
+        {
+         "id": "R-BAL",
+         "priority": 40,
+         "enabled": true,
+         "text": "If what the customer could still spend from the account just before this payment is more than 100000, decline it as an account takeover and keep checking the rest."
+        },
+        {
+         "id": "R-SIM",
+         "priority": 50,
+         "enabled": true,
+         "text": "If the customer's latest SIM swap was 5 minutes ago or less, decline it as an account takeover and keep checking the rest."
+        },
+        {
+         "id": "R-DATEGT",
+         "priority": 60,
+         "enabled": true,
+         "text": "If the date this customer first paid this payee is more than 0, decline it as an account takeover and keep checking the rest."
+        },
+        {
+         "id": "R-DATELT",
+         "priority": 65,
+         "enabled": true,
+         "text": "If the date this customer first paid this payee is less than 1000, hold it for the analysts as mule activity and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "The reportable facts are the three built-ins the rules read: counterparty.is_new (R-BOOL), account.balance (R-BAL) and f.mins_since_sim_swap (R-SIM); event.* leaves are never echoed."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-strict-types",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 7000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BAL"
+     ],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {
+      "counterparty.is_new": true,
+      "account.balance": 200000,
+      "f.mins_since_sim_swap": null
+     }
+    },
+    "why": "The payee is new, so counterparty.is_new is true, but R-BOOL compares it with the number 1 and a boolean is not a number -> false; a null first_seen is missing, so eq null is false and the numeric comparisons are false too; the amount 7000 is a number, not the string \"7000\"; only R-BAL matches (200000 > 100000)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-strict-types",
+     "seq": 3,
+     "type": "SIM_SWAP",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "A SIM swap is not a money event -> plain ACK, but it enters the history so f.mins_since_sim_swap becomes defined for later events."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-strict-types",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 7000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-12-01"
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BAL",
+      "R-SIM"
+     ],
+     "actions": [],
+     "balance_after": 200000,
+     "facts": {
+      "counterparty.is_new": false,
+      "account.balance": 200000,
+      "f.mins_since_sim_swap": 5
+     }
+    },
+    "why": "first_seen is now a date string, so is_new is false, eq null is false on a type mismatch and the gt and lt leaves are false because the fact is not a number; R-SIM matches exactly 5 minutes after the swap and R-BAL matches too; both carry ACCOUNT_TAKEOVER, which is kept once."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-strict-types",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-2",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "gift"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 4000,
+     "facts": {
+      "counterparty.is_new": true,
+      "account.balance": 5000,
+      "f.mins_since_sim_swap": null
+     }
+    },
+    "why": "C-2 never had a SIM swap and its balance is small, so every type-strict rule is false: a boolean is not the number 1, a null first_seen is missing and never equals null, the amount is a number and not the string \"7000\" -> no rule matches -> the default APPROVE."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-strict-types",
+     "seq": 6,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-contains-any",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "contains_any lower-cases both sides and normalizes them to Unicode NFC, so the memo matches regardless of case and regardless of whether the Bangla text is written in the composed (NFC) or decomposed (NFD) form; an empty or absent memo never matches.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-LOT",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the memo contains any of these, ignoring case: \"lottery\", hold it for the analysts as a social engineering scam and keep checking the rest."
+        },
+        {
+         "id": "R-BN",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the memo contains any of these, ignoring case: \"\u09aa\u09af\u09bc\u09b8\u09be\", hold it for the analysts as mule activity and keep checking the rest."
+        },
+        {
+         "id": "R-GIFT",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the memo contains any of these, ignoring case: \"Gift\", decline it as card testing and keep checking the rest."
+        },
+        {
+         "id": "R-F",
+         "priority": 40,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 2 or more, decline it as an account takeover and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "The three memo rules read event.memo, which is never echoed; the only reportable fact is R-F's f.out_count_10m."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "LOTTERY prize"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-LOT"
+     ],
+     "actions": [],
+     "balance_after": 99500,
+     "facts": {
+      "f.out_count_10m": 0
+     }
+    },
+    "why": "The rule says \"lottery\" and the memo says \"LOTTERY\": both sides are lower-cased, so it matches -> HOLD; R-BN and R-GIFT do not match; HOLD reserves 500."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "\u09aa\u09df\u09b8\u09be"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-BN"
+     ],
+     "actions": [],
+     "balance_after": 99000,
+     "facts": {
+      "f.out_count_10m": 1
+     }
+    },
+    "why": "The memo spells the word in decomposed Unicode (ya + nukta) while the rule text has it composed; NFC normalization of both sides makes them equal -> R-BN matches; only one outgoing payment in the window, so R-F stays false. | auditor fix: memo and rule literal were byte-identical, so NFC was not tested; memo now uses precomposed U+09DF (NFC -> U+09AF U+09BC), expected body unchanged (HOLD MULE_ACTIVITY)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-F"
+     ],
+     "actions": [],
+     "balance_after": 99000,
+     "facts": {
+      "f.out_count_10m": 2
+     }
+    },
+    "why": "No memo at all: contains_any on a missing fact is false, so none of the three memo rules matches; R-F sees two outgoing payments in the 10-minute window -> DECLINE, no money effect."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "a GiFt for you"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "CARD_TESTING",
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-GIFT",
+      "R-F"
+     ],
+     "actions": [],
+     "balance_after": 99000,
+     "facts": {
+      "f.out_count_10m": 3
+     }
+    },
+    "why": "The rule says \"Gift\" and the memo says \"GiFt\": both are lower-cased, so R-GIFT matches; R-F also matches (three payments in the window, seq 2 sits exactly on the 10-minute lower bound); DECLINE beats nothing else, reasons keep evaluation order."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "ordinary purchase"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-F"
+     ],
+     "actions": [],
+     "balance_after": 99000,
+     "facts": {
+      "f.out_count_10m": 2
+     }
+    },
+    "why": "The memo contains none of the three words, and only one outgoing payment falls in the window, so nothing matches -> default APPROVE; debit 500 from 99000. | auditor fix: window [22:10,22:20] holds seq4 (22:12) and seq5 (22:15) -> f.out_count_10m = 2, so R-F matches -> DECLINE [\"ACCOUNT_TAKEOVER\"] [\"R-F\"], no money effect (99000)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-contains-any",
+     "seq": 7,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ },
+ {
+  "name": "pk2-rule-in-notin",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "in and not_in compare types strictly: an element of another type never equals the fact, so the string \"3\" in a list never matches the hour 3; an empty in-list is false and an empty not_in-list is true, but only while the fact is present; is_missing is true for an absent field and for an explicit null, and false for a present value.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 100,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-HOUR",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the hour on a clock in Dhaka is one of these: 0, 1, 2, the string \"3\", decline it as an account takeover and keep checking the rest."
+        },
+        {
+         "id": "R-SEG",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the customer's segment is one of an empty list of values, which is never true, approve it with no fraud reason and don't check any further rules."
+        },
+        {
+         "id": "R-RAIL",
+         "priority": 30,
+         "enabled": true,
+         "text": "If the rail is none of an empty list of values, which is always true, hold it for the analysts with no fraud reason and keep checking the rest."
+        },
+        {
+         "id": "R-MEMO",
+         "priority": 40,
+         "enabled": true,
+         "text": "If the memo is missing or null, approve it with no fraud reason and keep checking the rest."
+        },
+        {
+         "id": "R-FSMISS",
+         "priority": 50,
+         "enabled": true,
+         "text": "If the date this customer first paid this payee is missing or null, hold it for the analysts as mule activity and keep checking the rest."
+        },
+        {
+         "id": "R-F",
+         "priority": 60,
+         "enabled": true,
+         "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, decline it as an account takeover and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "The reportable facts are txn.hour (R-HOUR) and f.out_count_10m (R-F); the other leaves are event.* fields, which are never echoed."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-RAIL",
+      "R-MEMO",
+      "R-FSMISS"
+     ],
+     "actions": [],
+     "balance_after": 99500,
+     "facts": {
+      "txn.hour": 22,
+      "f.out_count_10m": 0
+     }
+    },
+    "why": "R-HOUR false (22 is not in the list), R-SEG false (an empty in-list is never true), R-RAIL true (the rail is present and an empty not_in-list is true), R-MEMO true (the memo is absent) and R-FSMISS true (first_seen is null); the two reasons NONE are dropped and the one MULE_ACTIVITY is kept, and HOLD beats the APPROVE of R-MEMO."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-RAIL",
+      "R-MEMO",
+      "R-FSMISS",
+      "R-F"
+     ],
+     "actions": [],
+     "balance_after": 99500,
+     "facts": {
+      "txn.hour": 22,
+      "f.out_count_10m": 1
+     }
+    },
+    "why": "An explicit null memo is missing for is_missing, so R-MEMO still matches; one earlier outgoing payment makes R-F match and stop; DECLINE beats HOLD and the reasons keep the evaluation order with NONE dropped. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": "2026-12-01"
+     },
+     "memo": "rent payment"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-RAIL",
+      "R-F"
+     ],
+     "actions": [],
+     "balance_after": 99500,
+     "facts": {
+      "txn.hour": 22,
+      "f.out_count_10m": 2
+     }
+    },
+    "why": "The memo is present and the payee has been paid before, so is_missing is false for both and neither R-MEMO nor R-FSMISS matches; R-RAIL still matches (the rail is present) and R-F matches; NONE is dropped so only ACCOUNT_TAKEOVER is left."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 5,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:16:00+06:00",
+     "received_at": "2026-12-10T22:16:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "biller_category": "GAS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-MEMO",
+      "R-FSMISS",
+      "R-F"
+     ],
+     "actions": [],
+     "balance_after": 99500,
+     "facts": {
+      "txn.hour": 22,
+      "f.out_count_10m": 2
+     }
+    },
+    "why": "A bill payment has no rail, so the rail is missing and not_in [] is false even though the list is empty; it has no memo (missing) and no counterparty (first_seen missing), so both is_missing rules match; two outgoing payments in the window make R-F match. | builder: organizers clarified reason_codes come only from matched rules with the winning decision"
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T03:05:00+06:00",
+     "received_at": "2026-12-11T03:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-1",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": "rent"
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-RAIL",
+      "R-FSMISS"
+     ],
+     "actions": [],
+     "balance_after": 99000,
+     "facts": {
+      "txn.hour": 3,
+      "f.out_count_10m": 0
+     }
+    },
+    "why": "The hour is 3, but the list holds the string \"3\", and an element of another type never equals the fact, so R-HOUR does not match; the memo is present so R-MEMO is false, R-RAIL and R-FSMISS match, and the window is empty so R-F is false."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "pk2-rule-in-notin",
+     "seq": 7,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T03:10:00+06:00",
+     "received_at": "2026-12-11T03:10:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "Plain ACK."
+   }
+  ]
+ }
+]

@@ -4,7 +4,7 @@ Team **TableTurners** (Hamza Hossain, Talal Abid, Abdullah Ahsan), Byte City Mis
 
 - **Live:** https://byte-city-night-watch-jm89.onrender.com (`GET /health` → `{"status":"ok"}`)
 - **Endpoints:** `GET /health`, `POST /decide`
-- **Code commit:** `014663f` (branch `main`, auto-deployed)
+- **Code commit:** `c4923dd` (branch `main`, auto-deployed)
 
 ## Tech stack
 
@@ -54,7 +54,7 @@ No secrets are used.
 
 ```bash
 python verify/verify.py https://byte-city-night-watch-jm89.onrender.com
-# PASS 587/587 on https://byte-city-night-watch-jm89.onrender.com (...)
+# PASS 906/906 on https://byte-city-night-watch-jm89.onrender.com (...)
 python verify/test_parser.py
 # PASS 287/287
 python verify/test_engine.py

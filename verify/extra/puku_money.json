@@ -1,0 +1,3402 @@
+[
+ {
+  "name": "puku-m1-hold-reserves",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money: a HOLD reserves the amount, so the available balance (not the raw balance) is what the next event is checked against and what balance_after reports.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=100000 Taka and 5 analyst holds per hour.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-BIG",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "10000 Taka is under the 30000 threshold: no rule matches, default APPROVE, A-1 falls to 90000.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 10000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 90000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "40000 Taka matches R-BIG: HOLD reserves 40000, so available A-1 is 50000 and balance_after says 50000.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 40000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 50000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Available is exactly 50000, equal to the amount, so the funds step passes; R-BIG holds it and A-1 drops to 0.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 50000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Only 10000 was really approved; 40000+50000 are reserved, so available is 0 and 1 Taka is INSUFFICIENT_FUNDS.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-13",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Same for another money-out type: available 0 < 25000, so INSUFFICIENT_FUNDS with no rule and no facts.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 6,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 25000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka",
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Money in is always credited and never evaluated by rules: A-1 becomes 20000 and no rule ran.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 7,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 20000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Available is exactly 20000, equal to the amount: funds pass, and 20000 is under 30000 so it is approved.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 8,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:35:00+06:00",
+     "received_at": "2026-12-10T22:35:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka",
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-1",
+     "seq": 9,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m2-exact-balance",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money: spending exactly the available balance is allowed; spending 1 Taka more is INSUFFICIENT_FUNDS, and a credit in between makes the next exact spend legal again.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=50000 Taka, an empty ruleset, and 5 analyst holds per hour.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "R-NONE",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Amount equals the available balance 50000 exactly, so the funds step passes and the transfer is approved.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 50000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Nothing is left, so 1 Taka is short: INSUFFICIENT_FUNDS, no rule matched, balance_after 0.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A credit of 999 is always applied and never reaches the rule engine: available becomes 999.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 4,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 999,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 999,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Spending exactly 999 of 999 is legal again, and the account is empty afterwards.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 999,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "An incoming remittance is money in: credited to 1000 with no rules and no facts.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 6,
+     "type": "REMITTANCE_IN",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "source_country": "ARE"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Short by exactly 1 Taka (1001 > 1000): INSUFFICIENT_FUNDS and the balance is untouched at 1000.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1001,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-13",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A bill payment of exactly 1000 of 1000 passes the funds step and is approved.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 8,
+     "type": "BILL_PAY",
+     "ts": "2026-12-10T22:35:00+06:00",
+     "received_at": "2026-12-10T22:35:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "biller_category": "ELECTRICITY"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Empty again, so the card payment of 1000 is INSUFFICIENT_FUNDS and nothing is debited.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 9,
+     "type": "CARD_TXN",
+     "ts": "2026-12-10T22:40:00+06:00",
+     "received_at": "2026-12-10T22:40:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "card_id": "CD-1",
+     "merchant": {
+      "id": "M-1",
+      "category": "GROCERY",
+      "country": "BD"
+     },
+     "entry_mode": "POS"
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-2",
+     "seq": 10,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m3-freeze-then-money",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money and consequences: a DECLINE rule that says freeze the account freezes it for the rest of the night; later money-out is ACCOUNT_FROZEN but money-in is still credited.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=100000 and A-2=50000 Taka; the rule declines and freezes a transfer made within 30 minutes of a SIM swap.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "R-ATO",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-ATO",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the customer's latest SIM swap was 30 minutes ago or less and it is a transfer, decline it as an account takeover, freeze the account, and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A SIM swap 5 minutes before the transfer puts the customer inside the 30-minute window.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 2,
+     "type": "SIM_SWAP",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "R-ATO matches (5 minutes since the SIM swap) and freezes A-1: DECLINE, no money moves, balance stays 100000.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 30000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-77",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-ATO"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-1"
+      }
+     ],
+     "balance_after": 100000,
+     "facts": {
+      "f.mins_since_sim_swap": 5
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A-1 is frozen, so the frozen step comes first and the transfer is declined with ACCOUNT_FROZEN and no rule.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-77",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A frozen account blocks every money-out type, not just transfers: ACCOUNT_FROZEN again.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 5,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka",
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Money coming in is always credited, even into a frozen account: A-1 rises to 105000.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 6,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 105000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The same for a remittance: credited into the frozen A-1, which now holds 108000 available.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 7,
+     "type": "REMITTANCE_IN",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 3000,
+     "source_country": "GBR"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 108000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "C-2 never swapped its SIM, so the feature is missing, the rule cannot match, and A-2 pays 1000 normally.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:35:00+06:00",
+     "received_at": "2026-12-10T22:35:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-88",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 49000,
+     "facts": {
+      "f.mins_since_sim_swap": null
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The freeze lasts for the rest of the night: A-1 is still frozen and still at 108000.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 9,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:40:00+06:00",
+     "received_at": "2026-12-10T22:40:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-77",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 108000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-3",
+     "seq": 10,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m4-two-decline-rules",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money and consequences: two DECLINE rules both match, but only the lower-priority one says freeze, so the account freezes only when that second rule also matches.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1, A-2 and A-3 at 100000 Taka each; R-MULE declines business customers without freezing, R-ATO declines 5000 Taka or more and freezes.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-3",
+        "customer_id": "C-3",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-TWO",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-MULE",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the customer is a business customer, decline it as mule activity, and keep checking the rest."
+        },
+        {
+         "id": "R-ATO",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the amount is 5000 Taka or more, decline it as an account takeover, freeze the account, and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "R-MULE matches (business) and keeps going; R-ATO matches (6000 >= 5000), so both are matched and A-1 is frozen.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 2,
+      "avg_monthly_out": 90000,
+      "home_geo": "Chattogram"
+     },
+     "account_id": "A-1",
+     "amount": 6000,
+     "rail": "NPSB",
+     "device_id": "D-3",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY",
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-MULE",
+      "R-ATO"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-1"
+      }
+     ],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A-1 froze because of the second rule, so later money out from it is ACCOUNT_FROZEN.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 2,
+      "avg_monthly_out": 90000,
+      "home_geo": "Chattogram"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-3",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "C-2 is not a business customer, so only R-ATO matches: one reason, one rule, and A-2 is frozen.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 6000,
+     "rail": "NPSB",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-ATO"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-2"
+      }
+     ],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A-2 is frozen, so the amount no longer matters: ACCOUNT_FROZEN and the balance is untouched.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-13",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "R-MULE matches but R-ATO does not (100 < 5000), and no matched rule says freeze: A-3 is not frozen.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:25:00+06:00",
+     "received_at": "2026-12-10T22:25:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 2,
+      "avg_monthly_out": 90000,
+      "home_geo": "Chattogram"
+     },
+     "account_id": "A-3",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-3",
+     "geo": "Chattogram",
+     "counterparty": {
+      "account_id": "X-14",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-MULE"
+     ],
+     "actions": [],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Proof that A-3 never froze: the rules ran again and declined it as mule activity with no freeze action.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-3",
+      "segment": "BUSINESS",
+      "age_band": "36-45",
+      "account_age_days": 1500,
+      "last_active_days": 2,
+      "avg_monthly_out": 90000,
+      "home_geo": "Chattogram"
+     },
+     "account_id": "A-3",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-3",
+     "geo": "Chattogram",
+     "counterparty": {
+      "account_id": "X-15",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-MULE"
+     ],
+     "actions": [],
+     "balance_after": 100000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Money in still lands in the frozen A-2, which now holds 107000 available.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 8,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:35:00+06:00",
+     "received_at": "2026-12-10T22:35:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 7000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 107000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-4",
+     "seq": 9,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m5-hold-capacity",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money: analyst hold capacity is per Dhaka hour; the last hold inside the capacity is a real HOLD, the next one becomes APPROVE with HOLD_CAPACITY_EXCEEDED, and a new hour resets it.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=200000 Taka, capacity 2 holds per Dhaka hour, and a default that holds anything.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 2,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 200000
+       }
+      ],
+      "rules": {
+       "version": "R-CAP",
+       "default": {
+        "decision": "HOLD",
+        "reason": "SOCIAL_ENGINEERING_SCAM"
+       },
+       "rules": [
+        {
+         "id": "R-BIG",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 50000 Taka or more, hold it for the analysts as card testing, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "No rule matches, so the default HOLD applies: capacity for hour 22 is now 1 of 2, and 100 is reserved.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 199900,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The second hold of hour 22 is exactly at the limit, so it is still a HOLD and reserves 100.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 199800,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "One over the limit: the HOLD becomes APPROVE with HOLD_CAPACITY_EXCEEDED and the money is debited.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 4,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 199700,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Capacity never comes back inside the hour, so the next default HOLD is approved again.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:40:00+06:00",
+     "received_at": "2026-12-10T22:40:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-13",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 199600,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Hour 23 has a fresh bucket, so R-BIG matches and the HOLD stands: 50000 reserved, capacity 1 of 2.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T23:05:00+06:00",
+     "received_at": "2026-12-11T23:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 50000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-14",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "CARD_TESTING"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 149600,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The second hold of hour 23 is at the limit and stays a HOLD, reserving 100.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T23:10:00+06:00",
+     "received_at": "2026-12-11T23:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-15",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 149500,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Hour 23 is now full, so the default HOLD is turned into an APPROVE with HOLD_CAPACITY_EXCEEDED.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T23:15:00+06:00",
+     "received_at": "2026-12-11T23:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-16",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 149400,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "R-BIG matches but the hour is full: decision becomes APPROVE, matched_rules still lists R-BIG, and 50000 is debited.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 9,
+     "type": "TRANSFER",
+     "ts": "2026-12-11T23:20:00+06:00",
+     "received_at": "2026-12-11T23:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 50000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-17",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+     ],
+     "matched_rules": [
+      "R-BIG"
+     ],
+     "actions": [],
+     "balance_after": 99400,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-5",
+     "seq": 10,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m6-verdicts",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money and consequences: FRAUD releases the reserved amount, LEGIT captures it, and a verdict on anything that is not an open hold has no money effect at all.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=100000 Taka; the rule holds any amount of 10000 Taka or more.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       }
+      ],
+      "rules": {
+       "version": "R-HOLD",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-HOLD",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 10000 Taka or more, hold it for the analysts as an account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "20000 is held and reserved, so available A-1 falls from 100000 to 80000.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 20000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-HOLD"
+     ],
+     "actions": [],
+     "balance_after": 80000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "FRAUD on the open hold releases the 20000 reservation, so available goes back to 100000.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 3,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "ref_seq": 2,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The same hold is already resolved, so the second FRAUD changes nothing: no double release.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 4,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "ref_seq": 2,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A second hold: 15000 is reserved and available A-1 becomes 85000.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 5,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 15000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "ACCOUNT_TAKEOVER"
+     ],
+     "matched_rules": [
+      "R-HOLD"
+     ],
+     "actions": [],
+     "balance_after": 85000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "LEGIT on the open hold captures it: the reservation becomes a final debit, so available stays 85000.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 6,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:11:00+06:00",
+     "received_at": "2026-12-10T22:11:00+06:00",
+     "ref_seq": 5,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A repeated verdict on an already resolved hold has no effect at all.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 7,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "ref_seq": 5,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "9000 is under the hold threshold, so it is approved and debited: available 85000 becomes 76000.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:15:00+06:00",
+     "received_at": "2026-12-10T22:15:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 9000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 76000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The target was never held, so the verdict has no money effect.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 9,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:16:00+06:00",
+     "received_at": "2026-12-10T22:16:00+06:00",
+     "ref_seq": 8,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Seq 99 was never processed, so the verdict has no money effect.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 10,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:17:00+06:00",
+     "received_at": "2026-12-10T22:17:00+06:00",
+     "ref_seq": 99,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Seq 1 is SESSION_START, not a money event, so the verdict has no money effect.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 11,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:18:00+06:00",
+     "received_at": "2026-12-10T22:18:00+06:00",
+     "ref_seq": 1,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Seq 20 is still in the future, so the verdict has no money effect.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 12,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:19:00+06:00",
+     "received_at": "2026-12-10T22:19:00+06:00",
+     "ref_seq": 20,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The credit is applied on top of the captured hold: available becomes 81000.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 13,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:20:00+06:00",
+     "received_at": "2026-12-10T22:20:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 81000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-6",
+     "seq": 14,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m7-internal-and-confirmed-fraud",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money and consequences: a held INTERNAL transfer credits the receiver only when the analyst says LEGIT, and a FRAUD verdict marks that payee as a fraudster for later transfers.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=100000, A-2=5000 and A-3=5000 Taka; R-NEW holds big new-payee transfers, R-FRAUD declines and freezes transfers to a confirmed fraudster.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 5000
+       },
+       {
+        "account_id": "A-3",
+        "customer_id": "C-3",
+        "balance": 5000
+       }
+      ],
+      "rules": {
+       "version": "R-CP",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-NEW",
+         "priority": 10,
+         "enabled": true,
+         "text": "If it is a transfer to a payee this customer has never paid before and the amount is 5000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest."
+        },
+        {
+         "id": "R-FRAUD",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the payee has been confirmed a fraudster, decline it as mule activity, freeze the account, and don't check any further rules."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "R-NEW matches (new payee, 6000 >= 5000): the HOLD reserves 6000 and A-2 is not credited yet.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 6000,
+     "rail": "INTERNAL",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-2",
+      "bank": "Eastern Bank",
+      "name": "Savings",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-NEW"
+     ],
+     "actions": [],
+     "balance_after": 94000,
+     "facts": {
+      "counterparty.is_new": true,
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "1000 is under the hold threshold and A-3 is not a fraudster, so it is approved: A-1 = 93000 and A-3 = 6000.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "INTERNAL",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-3",
+      "bank": "Eastern Bank",
+      "name": "Merchant",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 93000,
+     "facts": {
+      "counterparty.is_new": true,
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "LEGIT captures the held INTERNAL transfer and credits A-2 with the 6000, so A-2 becomes 11000.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 4,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "ref_seq": 2,
+     "verdict": "LEGIT"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A credit on top of the captured transfer leaves A-2 with 12000 available.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 5,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 12000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "That transfer was approved, not held, so no money moves; but the FRAUD still marks A-3 as a fraudster.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 6,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:09:00+06:00",
+     "received_at": "2026-12-10T22:09:00+06:00",
+     "ref_seq": 3,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A-3 is now a confirmed fraudster, so R-FRAUD matches: DECLINE and A-1 is frozen, no money moves.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 2000,
+     "rail": "INTERNAL",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-3",
+      "bank": "Eastern Bank",
+      "name": "Merchant",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [
+      "R-FRAUD"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-1"
+      }
+     ],
+     "balance_after": 93000,
+     "facts": {
+      "counterparty.is_new": true,
+      "counterparty.confirmed_fraud": true
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A-1 is frozen, so this is declined as ACCOUNT_FROZEN before any rule can run.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 8,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:11:00+06:00",
+     "received_at": "2026-12-10T22:11:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 500,
+     "rail": "INTERNAL",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-3",
+      "bank": "Eastern Bank",
+      "name": "Merchant",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 93000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A-1 as a payee is not a confirmed fraudster yet, so only R-NEW matches: a HOLD that reserves 5000 from A-2.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 9,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 5000,
+     "rail": "INTERNAL",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "A-1",
+      "bank": "Eastern Bank",
+      "name": "C1",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "SOCIAL_ENGINEERING_SCAM"
+     ],
+     "matched_rules": [
+      "R-NEW"
+     ],
+     "actions": [],
+     "balance_after": 7000,
+     "facts": {
+      "counterparty.is_new": true,
+      "counterparty.confirmed_fraud": false
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "FRAUD releases the 5000 reservation back to A-2 (12000) and marks the payee A-1 as a fraudster.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 10,
+     "type": "ANALYST_VERDICT",
+     "ts": "2026-12-10T22:13:00+06:00",
+     "received_at": "2026-12-10T22:13:00+06:00",
+     "ref_seq": 9,
+     "verdict": "FRAUD"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The credit lands on the released balance: A-2 ends the night with 12500 available.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 11,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:14:00+06:00",
+     "received_at": "2026-12-10T22:14:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 500,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 12500,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-7",
+     "seq": 12,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "name": "puku-m8-money-in-never-evaluated",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "Money: SALARY_CREDIT and REMITTANCE_IN are credited without ever reaching the rules, so an amount that a rule would have declined still arrives in full.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "why": "SESSION_START opens the night with A-1=100000 and A-2=0 Taka; R-FRZ declines and freezes 60000 Taka or more, R-SIM holds anything within 10 minutes of a SIM swap.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 100000
+       },
+       {
+        "account_id": "A-2",
+        "customer_id": "C-2",
+        "balance": 0
+       }
+      ],
+      "rules": {
+       "version": "R-MIX",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": [
+        {
+         "id": "R-FRZ",
+         "priority": 10,
+         "enabled": true,
+         "text": "If the amount is 60000 Taka or more, decline it as a dormant reactivation, freeze the account, and don't check any further rules."
+        },
+        {
+         "id": "R-SIM",
+         "priority": 20,
+         "enabled": true,
+         "text": "If the customer's latest SIM swap was 10 minutes ago or less, hold it for the analysts as account takeover, and keep checking the rest."
+        }
+       ]
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "70000 is well over the 60000 that R-FRZ would decline, but money in is credited without any rule: 170000.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 2,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 70000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 170000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The same again: a second credit of 70000 lands untouched, so A-1 reaches 240000.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 3,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:06:00+06:00",
+     "received_at": "2026-12-10T22:06:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 70000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 240000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A remittance is also money in and is never evaluated by rules: A-1 reaches 310000.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 4,
+     "type": "REMITTANCE_IN",
+     "ts": "2026-12-10T22:07:00+06:00",
+     "received_at": "2026-12-10T22:07:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 70000,
+     "source_country": "SAU"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 310000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The second account gets its own remittance, credited straight to 1000 available.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 5,
+     "type": "REMITTANCE_IN",
+     "ts": "2026-12-10T22:08:00+06:00",
+     "received_at": "2026-12-10T22:08:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 1000,
+     "source_country": "ARE"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 1000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Now a money-out of 60000 does reach the rules: R-FRZ matches, so it is declined and A-1 is frozen.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 6,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 60000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-10",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "DORMANT_REACTIVATION"
+     ],
+     "matched_rules": [
+      "R-FRZ"
+     ],
+     "actions": [
+      {
+       "type": "FREEZE",
+       "account_id": "A-1"
+      }
+     ],
+     "balance_after": 310000,
+     "facts": {
+      "f.mins_since_sim_swap": null
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "The frozen step comes before the rules, so this transfer is declined with ACCOUNT_FROZEN and no facts.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 7,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:12:00+06:00",
+     "received_at": "2026-12-10T22:12:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-11",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 310000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "Money in is credited even into the frozen account: A-1 rises to 315000.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 8,
+     "type": "SALARY_CREDIT",
+     "ts": "2026-12-10T22:14:00+06:00",
+     "received_at": "2026-12-10T22:14:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 5000,
+     "source": "ACME"
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 315000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A cash-out from the frozen account is declined with ACCOUNT_FROZEN; the balance stays 315000.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 9,
+     "type": "MFS_CASHOUT",
+     "ts": "2026-12-10T22:16:00+06:00",
+     "received_at": "2026-12-10T22:16:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "agent_id": "AG-1",
+     "geo": "Dhaka",
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "ACCOUNT_FROZEN"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 315000,
+     "facts": {},
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "A SIM swap for C-1 only; the feature is keyed on the customer, so C-2 still has no SIM swap.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 10,
+     "type": "SIM_SWAP",
+     "ts": "2026-12-10T22:17:00+06:00",
+     "received_at": "2026-12-10T22:17:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Rajshahi"
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "C-2 has no SIM swap and the amount is small, so no rule matches and A-2 pays out to 900.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 11,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:18:00+06:00",
+     "received_at": "2026-12-10T22:18:00+06:00",
+     "customer": {
+      "id": "C-2",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 400,
+      "last_active_days": 1,
+      "avg_monthly_out": 15000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-2",
+     "amount": 100,
+     "rail": "NPSB",
+     "device_id": "D-2",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-12",
+      "bank": "Eastern Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 900,
+     "facts": {
+      "f.mins_since_sim_swap": null
+     },
+     "explanation": ""
+    }
+   },
+   {
+    "wave": "seq",
+    "why": "SESSION_END closes the night; no money moves.",
+    "event": {
+     "session_id": "puku-8",
+     "seq": 12,
+     "type": "SESSION_END",
+     "ts": "2026-12-11T02:00:00+06:00",
+     "received_at": "2026-12-11T02:00:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    }
+   }
+  ]
+ }
+]

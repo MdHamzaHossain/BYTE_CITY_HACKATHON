@@ -221,7 +221,6 @@
     "body": {
      "decision": "DECLINE",
      "reason_codes": [
-      "MULE_ACTIVITY",
       "ACCOUNT_TAKEOVER"
      ],
      "matched_rules": [
@@ -236,7 +235,7 @@
      },
      "explanation": ""
     },
-    "why": "Window [22:00:01,22:10:01]: seq2 drops out, seq3+seq4(held) -> 2. sum 500+700+800+1000=3000 gte 3000. D-1: DECLINE wins, reasons in eval order. R2 has no freeze. No debit."
+    "why": "Window [22:00:01,22:10:01]: seq2 drops out, seq3+seq4(held) -> 2. sum 500+700+800+1000=3000 gte 3000. D-1: DECLINE wins, reasons in eval order. R2 has no freeze. No debit. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
@@ -473,7 +472,6 @@
     "body": {
      "decision": "DECLINE",
      "reason_codes": [
-      "ACCOUNT_TAKEOVER",
       "MULE_ACTIVITY"
      ],
      "matched_rules": [
@@ -493,7 +491,7 @@
      },
      "explanation": ""
     },
-    "why": "T1: true eq 1 is false (strict types). T2: 'rent' neq 'rent' false -> not -> true. T3: D-1 had C-2,C-3 -> 2. DECLINE wins; T3 freeze -> FREEZE A-2."
+    "why": "T1: true eq 1 is false (strict types). T2: 'rent' neq 'rent' false -> not -> true. T3: D-1 had C-2,C-3 -> 2. DECLINE wins; T3 freeze -> FREEZE A-2. | builder correction: organizers clarified reason_codes come only from matched rules with the winning decision"
    },
    {
     "wave": "seq",
