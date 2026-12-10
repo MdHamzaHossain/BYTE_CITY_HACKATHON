@@ -1,0 +1,2839 @@
+[
+ {
+  "name": "puku-cv-ss-config-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-config-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00"
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config is the one type field of SESSION_START (statement \u00a77.3) and every listed field is required -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-config-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-config-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": null
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config present but null counts as absent (\u00a78.4: absent or present with the value null) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-night-start-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-night-start-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.night_start is a required config field (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-night-start-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-night-start-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": null,
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.night_start present but null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-night-end-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-night-end-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.night_end is a required config field (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-night-end-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-night-end-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": null,
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.night_end present but null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-hold-capacity-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-hold-capacity-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.hold_capacity_per_hour is a required config field (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-hold-capacity-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-hold-capacity-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": null,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.hold_capacity_per_hour present but null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-gap-timeout-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-gap-timeout-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.gap_timeout_ms is a required config field (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-gap-timeout-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-gap-timeout-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": null,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.gap_timeout_ms present but null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-accounts-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-accounts-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.accounts is a required config field (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-accounts-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-accounts-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": null,
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.accounts present but null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-rules-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-rules-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.rules is a required config field (statement \u00a77.7); a missing ruleset is not the 422 path -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-rules-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-rules-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": null
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "config.rules present but null -> 400 MISSING_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-config-not-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-config-not-object",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": "not-an-object"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "config is present and not null but is a string where a block is expected -> 400 INVALID_FIELD (wrong type, \u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-night-start-malformed",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-night-start-malformed",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-13-45T99:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "config.night_start is not a real YYYY-MM-DDTHH:MM:SS+06:00 instant -> 400 INVALID_FIELD (\u00a78.4 malformed timestamp)."
+ },
+ {
+  "name": "puku-cv-ss-hold-capacity-negative",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-hold-capacity-negative",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": -1,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "hold_capacity_per_hour must be an integer >= 0 (contract \u00a73); -1 is an impossible value -> 400 INVALID_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-hold-capacity-float",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-hold-capacity-float",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5.5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "hold_capacity_per_hour must be a whole number; 5.5 is a non-integer where an integer is expected -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-hold-capacity-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-hold-capacity-string",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": "5",
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "hold_capacity_per_hour is the string \"5\" where an integer is expected -> 400 INVALID_FIELD (wrong type)."
+ },
+ {
+  "name": "puku-cv-ss-hold-capacity-bool",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-hold-capacity-bool",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": true,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "a boolean where an integer is expected is a wrong type (contract \u00a75) -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-gap-timeout-negative",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-gap-timeout-negative",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": -1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "gap_timeout_ms must be an integer >= 0 (contract \u00a73); -1500 is an impossible value -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-gap-timeout-float",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-gap-timeout-float",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500.5,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "gap_timeout_ms must be a whole number; 1500.5 is a non-integer where an integer is expected -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-accounts-not-array",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-accounts-not-array",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": {
+     "account_id": "A-1",
+     "customer_id": "C-1",
+     "balance": 50000
+    },
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "config.accounts must be an array (contract \u00a73); an object is the wrong type -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-account-entry-not-object",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-account-entry-not-object",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     "A-1"
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "each config.accounts entry must be an object {account_id, customer_id, balance}; the string \"A-1\" is the wrong type -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-account-id-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-account-id-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "account_id is required inside every config.accounts entry (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-account-id-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-account-id-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": null,
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "account_id present but null counts as absent (\u00a78.4) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-customer-id-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-customer-id-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "customer_id is required inside every config.accounts entry (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-customer-id-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-customer-id-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": null,
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "customer_id present but null counts as absent (\u00a78.4) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-balance-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-balance-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1"
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "the opening balance is required in every config.accounts entry (statement \u00a77.7) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-balance-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-balance-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": null
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "balance present but null counts as absent (\u00a78.4) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-balance-negative",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-balance-negative",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": -100
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "an opening balance is an integer >= 0 (contract \u00a73); -100 is an impossible value -> 400 INVALID_FIELD (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-balance-float",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-balance-float",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 1000.5
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "a balance is a whole number of Taka; 1000.5 is a non-integer where an integer is expected -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-balance-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-balance-string",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": "1000"
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "balance is the string \"1000\" where an integer is expected -> 400 INVALID_FIELD (wrong type)."
+ },
+ {
+  "name": "puku-cv-ss-session-id-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "session_id is a required envelope field (statement \u00a77.2) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-session-id-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": null,
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "session_id present but null counts as absent (\u00a78.4) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-seq-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-seq-missing",
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "seq is a required envelope field (statement \u00a77.2) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-seq-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-seq-null",
+   "seq": null,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "seq present but null counts as absent (\u00a78.4) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-seq-string",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-seq-string",
+   "seq": "1",
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq must be an integer; the string \"1\" is the wrong type (contract \u00a75 non-int seq) -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-seq-zero",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-seq-zero",
+   "seq": 0,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "seq is 1...N, so 0 is an impossible value (contract \u00a75 seq <= 0) -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-type-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-type-missing",
+   "seq": 1,
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "type is a required envelope field; absent -> 400 MISSING_FIELD (UNKNOWN_TYPE needs a string, \u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ss-type-unknown",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-type-unknown",
+   "seq": 1,
+   "type": "SESSION_BEGIN",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_TYPE"
+  },
+  "why": "\"SESSION_BEGIN\" is a string but not one of the event types (\u00a77.3) -> 400 UNKNOWN_TYPE."
+ },
+ {
+  "name": "puku-cv-ss-type-lowercase",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-type-lowercase",
+   "seq": 1,
+   "type": "session_start",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_TYPE"
+  },
+  "why": "event type names are upper case; \"session_start\" is not one of them -> 400 UNKNOWN_TYPE."
+ },
+ {
+  "name": "puku-cv-ss-ts-malformed",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-ts-malformed",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10 22:00:00",
+   "received_at": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "ts must match YYYY-MM-DDTHH:MM:SS+06:00 (contract \u00a72); a space instead of T -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-received-at-missing",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-received-at-missing",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "received_at is a required envelope field even though no rule reads it (contract \u00a72) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-received-at-null",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-received-at-null",
+   "seq": 1,
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": null,
+   "config": {
+    "night_start": "2026-12-10T22:00:00+06:00",
+    "night_end": "2026-12-11T04:00:00+06:00",
+    "hold_capacity_per_hour": 5,
+    "gap_timeout_ms": 1500,
+    "accounts": [
+     {
+      "account_id": "A-1",
+      "customer_id": "C-1",
+      "balance": 50000
+     }
+    ],
+    "rules": {
+     "version": "V-1",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "MISSING_FIELD"
+  },
+  "why": "received_at present but null counts as absent (\u00a78.4) -> 400 MISSING_FIELD."
+ },
+ {
+  "name": "puku-cv-ss-unknown-type-and-missing-config",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-unknown-type-and-missing-config",
+   "seq": 1,
+   "type": "SESSION_BEGIN",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00"
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_TYPE"
+  },
+  "why": "the type is checked before the type's own fields (contract \u00a75), so the unknown type wins over the missing config -> 400 UNKNOWN_TYPE."
+ },
+ {
+  "name": "puku-cv-ss-bad-seq-and-missing-config",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ss-bad-seq-and-missing-config",
+   "seq": "1",
+   "type": "SESSION_START",
+   "ts": "2026-12-10T22:00:00+06:00",
+   "received_at": "2026-12-10T22:00:00+06:00"
+  },
+  "status": 400,
+  "expect": {
+   "error": "INVALID_FIELD"
+  },
+  "why": "envelope types are checked before the type's own fields (contract \u00a75), so the bad seq wins over the missing config -> 400 INVALID_FIELD."
+ },
+ {
+  "name": "puku-cv-ru-rules-missing",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "RULES_UPDATE carries exactly one type field, rules (statement \u00a77.3); every listed field is required -> 400 MISSING_FIELD when it is absent.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-rules-missing",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "a well formed SESSION_START is answered with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-rules-missing",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00"
+    },
+    "status": 400,
+    "body": {
+     "error": "MISSING_FIELD"
+    },
+    "why": "rules is absent on the RULES_UPDATE -> 400 MISSING_FIELD (\u00a78.4)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-ru-rules-null",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a RULES_UPDATE whose rules field is present but null is a missing required field, not a 422 (\u00a78.4).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-rules-null",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens normally; the plain ACK is the answer for a non money event (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-rules-null",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "rules": null
+    },
+    "status": 400,
+    "body": {
+     "error": "MISSING_FIELD"
+    },
+    "why": "rules present but null -> 400 MISSING_FIELD (\u00a78.4)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-ru-rules-not-object",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "the rules field of a RULES_UPDATE must hold a ruleset object; a string there is a wrong type, not a missing field.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-rules-not-object",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens normally; the plain ACK is the answer for a non money event (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-rules-not-object",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "rules": "R-2"
+    },
+    "status": 400,
+    "body": {
+     "error": "INVALID_FIELD"
+    },
+    "why": "rules is the string \"R-2\" where a ruleset object is expected -> 400 INVALID_FIELD (wrong type)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-ru-unknown-session",
+  "method": "POST",
+  "path": "/decide",
+  "body": {
+   "session_id": "puku-cv-ru-unknown-session",
+   "seq": 1,
+   "type": "RULES_UPDATE",
+   "ts": "2026-12-10T22:05:00+06:00",
+   "received_at": "2026-12-10T22:05:00+06:00",
+   "rules": {
+    "version": "V-2",
+    "default": {
+     "decision": "APPROVE",
+     "reason": "NONE"
+    },
+    "rules": []
+   }
+  },
+  "status": 400,
+  "expect": {
+   "error": "UNKNOWN_SESSION"
+  },
+  "why": "a non SESSION_START event for a session that never had a SESSION_START -> 400 UNKNOWN_SESSION (\u00a78.4)."
+ },
+ {
+  "name": "puku-cv-ru-valid-ruleset",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a complete, well formed ruleset replaces the live one and is answered with the plain ACK; it must not be refused and must not be a 422 (RL \u00a71.8).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-valid-ruleset",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-valid-ruleset",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ATO-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 5000 Taka or more, decline it as an account takeover and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the new ruleset compiles, so the RULES_UPDATE gets the plain ACK and no rule is evaluated yet (RL \u00a71.8 success)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-valid-ruleset",
+     "seq": 3,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night closes with the plain ACK; the new ruleset did not disturb the session (\u00a78.2)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-ru-undefined-fact-rule",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a rule may name something the keyword table does not define; it then reads a missing fact and never matches, but the ruleset still compiles (RL \u00a71.1, \u00a71.6 item 5).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-undefined-fact-rule",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-undefined-fact-rule",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-RISK-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the fraud risk score of this payment is 700 or more, decline it as an account takeover and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "an undefined name in a rule text is allowed and must not break the update -> the plain ACK (RL \u00a71.1)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-undefined-fact-rule",
+     "seq": 3,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night closes with the plain ACK (\u00a78.2)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-ru-disabled-rule",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a disabled rule is skipped completely but is still a valid ruleset, so the update is accepted with the plain ACK (RL \u00a71.2).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-disabled-rule",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-disabled-rule",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ATO-01",
+        "priority": 10,
+        "enabled": false,
+        "text": "If the amount is 5000 Taka or more, decline it as an account takeover and keep checking the rest."
+       }
+      ]
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the disabled rule is skipped but the ruleset is valid -> the plain ACK (RL \u00a71.8 success)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-disabled-rule",
+     "seq": 3,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night closes with the plain ACK (\u00a78.2)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-dup-session-start-identical",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a duplicate of an already processed seq with the same payload must replay the stored response, not be refused (statement \u00a76).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-dup-session-start-identical",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the first SESSION_START is answered with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-dup-session-start-identical",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the same seq with the same payload replays the stored ACK verbatim (\u00a76)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-dup-invalid-session-start",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a 400 is not stored and does not take its seq's turn, so the same invalid SESSION_START delivered twice is validated twice and fails the same way (\u00a78.4).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-dup-invalid-session-start",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 400,
+    "body": {
+     "error": "MISSING_FIELD"
+    },
+    "why": "config.hold_capacity_per_hour is absent -> 400 MISSING_FIELD."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-dup-invalid-session-start",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 400,
+    "body": {
+     "error": "MISSING_FIELD"
+    },
+    "why": "nothing was stored, so the repeat is validated again and fails identically with 400 MISSING_FIELD (\u00a78.4)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-valid-config-zeros",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "zero is a legal value for hold_capacity_per_hour, gap_timeout_ms and an opening balance (contract \u00a73: int >= 0); the config must be accepted and the account usable.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-valid-config-zeros",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 0,
+      "gap_timeout_ms": 0,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 0
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "a config whose zeros are all legal is accepted with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-valid-config-zeros",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-9",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "DECLINE",
+     "reason_codes": [
+      "INSUFFICIENT_FUNDS"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 0,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "the account was installed with balance 0, so step 3 stops it: available 0 < amount 1 -> DECLINE INSUFFICIENT_FUNDS, matched_rules and actions empty, balance_after 0 (\u00a710.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-valid-config-zeros",
+     "seq": 3,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night closes with the plain ACK (\u00a78.2)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-valid-config-capacity-zero-default-hold",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "hold_capacity_per_hour 0 is legal and means no hold may be taken, so the default HOLD is turned into APPROVE with HOLD_CAPACITY_EXCEEDED (\u00a710.2 step 5, \u00a78.3).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-valid-config-capacity-zero-default-hold",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 0,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "HOLD",
+        "reason": "MULE_ACTIVITY"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the config is valid and the ruleset's default is HOLD; the SESSION_START itself is still the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-valid-config-capacity-zero-default-hold",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-9",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "APPROVE",
+     "reason_codes": [
+      "HOLD_CAPACITY_EXCEEDED"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 49000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "no rule matched so the default HOLD applies, but this hour's capacity is 0 and used up: the decision becomes APPROVE with HOLD_CAPACITY_EXCEEDED, matched_rules stays empty, and the amount is debited -> balance_after 49000 (\u00a710.2 step 5 and 7)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-valid-config-capacity-zero-default-hold",
+     "seq": 3,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night closes with the plain ACK (\u00a78.2)."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-unknown-account-transfer",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "an account_id that is not in config.accounts is rejected with UNKNOWN_ACCOUNT, which proves the config's account list was really installed (\u00a78.4).",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-unknown-account-transfer",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-unknown-account-transfer",
+     "seq": 2,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-999",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-9",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 400,
+    "body": {
+     "error": "UNKNOWN_ACCOUNT"
+    },
+    "why": "A-999 is not one of config.accounts -> 400 UNKNOWN_ACCOUNT (\u00a78.4); the event changes no state."
+   }
+  ]
+ },
+ {
+  "name": "puku-cv-ru-replaces-ruleset",
+  "kind": "night",
+  "rewrite_session": true,
+  "waves": [],
+  "ignore": [
+   "explanation"
+  ],
+  "why": "a RULES_UPDATE is a complete replacement of the live ruleset, so the default it carries decides the next money event.",
+  "deliveries": [
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-replaces-ruleset",
+     "seq": 1,
+     "type": "SESSION_START",
+     "ts": "2026-12-10T22:00:00+06:00",
+     "received_at": "2026-12-10T22:00:00+06:00",
+     "config": {
+      "night_start": "2026-12-10T22:00:00+06:00",
+      "night_end": "2026-12-11T04:00:00+06:00",
+      "hold_capacity_per_hour": 5,
+      "gap_timeout_ms": 1500,
+      "accounts": [
+       {
+        "account_id": "A-1",
+        "customer_id": "C-1",
+        "balance": 50000
+       }
+      ],
+      "rules": {
+       "version": "V-1",
+       "default": {
+        "decision": "APPROVE",
+        "reason": "NONE"
+       },
+       "rules": []
+      }
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night opens with the plain ACK (\u00a78.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-replaces-ruleset",
+     "seq": 2,
+     "type": "RULES_UPDATE",
+     "ts": "2026-12-10T22:05:00+06:00",
+     "received_at": "2026-12-10T22:05:00+06:00",
+     "rules": {
+      "version": "V-2",
+      "default": {
+       "decision": "HOLD",
+       "reason": "MULE_ACTIVITY"
+      },
+      "rules": []
+     }
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the replacement ruleset compiles -> the plain ACK (RL \u00a71.8)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-replaces-ruleset",
+     "seq": 3,
+     "type": "TRANSFER",
+     "ts": "2026-12-10T22:10:00+06:00",
+     "received_at": "2026-12-10T22:10:00+06:00",
+     "customer": {
+      "id": "C-1",
+      "segment": "SALARIED",
+      "age_band": "26-35",
+      "account_age_days": 900,
+      "last_active_days": 1,
+      "avg_monthly_out": 20000,
+      "home_geo": "Dhaka"
+     },
+     "account_id": "A-1",
+     "amount": 1000,
+     "rail": "NPSB",
+     "device_id": "D-1",
+     "geo": "Dhaka",
+     "counterparty": {
+      "account_id": "X-9",
+      "bank": "City Bank",
+      "name": "Payee",
+      "first_seen": null
+     },
+     "memo": null
+    },
+    "status": 200,
+    "body": {
+     "decision": "HOLD",
+     "reason_codes": [
+      "MULE_ACTIVITY"
+     ],
+     "matched_rules": [],
+     "actions": [],
+     "balance_after": 49000,
+     "facts": {},
+     "explanation": ""
+    },
+    "why": "the live ruleset is now V-2: no rule matches, so the default HOLD with reason MULE_ACTIVITY applies; capacity is available so it stays HOLD, and the amount is reserved -> balance_after 49000 (\u00a710.1, \u00a710.2)."
+   },
+   {
+    "wave": "seq",
+    "event": {
+     "session_id": "puku-cv-ru-replaces-ruleset",
+     "seq": 4,
+     "type": "SESSION_END",
+     "ts": "2026-12-10T22:30:00+06:00",
+     "received_at": "2026-12-10T22:30:00+06:00"
+    },
+    "status": 200,
+    "body": {
+     "decision": "ACK",
+     "reason_codes": [
+      "NONE"
+     ],
+     "matched_rules": [],
+     "actions": []
+    },
+    "why": "the night closes with the plain ACK (\u00a78.2)."
+   }
+  ]
+ }
+]

@@ -1,0 +1,1676 @@
+[
+ {
+  "text": "If both the amount is 50000 Taka or more and the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "RL §1.7 Grouping: 'both A and B' is an all-group of exactly two children, in text order. The four outgoing kinds are named because outgoing payments are always said with them (§1.7 Names)."
+ },
+ {
+  "text": "If either the amount is 50000 Taka or more or the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, hold it for the analysts as an account takeover and keep checking the rest.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.failed_logins_45m",
+      "op": "gte",
+      "value": 2
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "RL §1.7: 'either A or B' is an any-group. HOLD never carries a freeze, and 'keep checking the rest' means stop=false (§1.7 outcome table)."
+ },
+ {
+  "text": "If both the customer's segment is elderly and both the amount is 20000 Taka or more and the hour is 22 or more, decline it as a dormant reactivation and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.customer.segment",
+      "op": "eq",
+      "value": "ELDERLY"
+     },
+     {
+      "all": [
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 20000
+       },
+       {
+        "fact": "txn.hour",
+        "op": "gte",
+        "value": 22
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "DORMANT_REACTIVATION",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "Two levels of 'both': the inner 'both' is a group child of the outer 'both' (§1.3 all of all). 'elderly' is a plain-word enum that fits exactly one value, ELDERLY (§1.7 Published enum values)."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and either the number of card payments with the same card in the 10 minutes before this one is 3 or more or the number of card payments with the same card in the 30 minutes before this one is 5 or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "any": [
+       {
+        "fact": "f.card_count_10m",
+        "op": "gte",
+        "value": 3
+       },
+       {
+        "fact": "f.card_30m",
+        "op": "gte",
+        "value": 5
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "An any-group nested as the second child of an all-group. 'either A or B' inside 'both A and ...' must not flatten into a bare 'A and B or C' (§1.7 Grouping)."
+ },
+ {
+  "text": "If all of these: the amount is 10000 Taka or more, the amount is 20000 Taka or more, the amount is 30000 Taka or more, and the amount is 40000 Taka or more, decline it as mule activity and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 10000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 20000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 30000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 40000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "'all of these:' with a four-element list and the Oxford comma before the last 'and'. Every element is said in order (§1.7 Lists), and 'all of these' is a conjunction (§1.7 Grouping)."
+ },
+ {
+  "text": "If all of these: the amount is 10000 Taka or more and the amount is 20000 Taka or more and the amount is 30000 Taka or more, decline it as mule activity and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 10000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 20000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 30000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "The same all-group but said with 'and' instead of commas, and with no Oxford comma. The compiled group is identical: three children in text order."
+ },
+ {
+  "text": "If all of these hold: the customer has been inactive for 90 days or more, the account is 30 days old or less, or the amount is 5000 Taka or more, decline it as a social engineering scam and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.customer.last_active_days",
+      "op": "gte",
+      "value": 90
+     },
+     {
+      "fact": "event.customer.account_age_days",
+      "op": "lte",
+      "value": 30
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 5000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "SOCIAL_ENGINEERING_SCAM",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "'all of these hold:' is a listed grouping phrase. A list under 'all of these' is still an all-group whatever separators the desk chose; the 'or' here is part of the boundary phrase 'or more', not a separator."
+ },
+ {
+  "text": "If all of these conditions are met: the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 60 minutes before this one is 5 or more, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one is 3 or more, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one is 2 or more, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 20 minutes before this one is 1 or more, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 25 minutes before this one is 4 or more, and the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "f.out_cnt_60m",
+      "op": "gte",
+      "value": 5
+     },
+     {
+      "fact": "f.out_count_30m",
+      "op": "gte",
+      "value": 3
+     },
+     {
+      "fact": "f.out_count_15m",
+      "op": "gte",
+      "value": 2
+     },
+     {
+      "fact": "f.out_count_20m",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "fact": "f.out_count_25m",
+      "op": "gte",
+      "value": 4
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A six-element all-list, the maximum list length the desk uses. Children keep the order of the text even though the windows go 60, 30, 15, 20, 25, 10; the 60-minute window maps to f.out_cnt_60m, not f.out_count_60m."
+ },
+ {
+  "text": "If any one of these: the amount is 50000 Taka or more, or the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "'any one of these:' is a disjunction. Only one child being true is enough for the whole group to be true (§1.3)."
+ },
+ {
+  "text": "If any one of these: the amount is 50000 Taka or more or the number of failed logins by the same customer in the 30 minutes before this one is 3 or more or the number of different devices used by the same customer in the 60 minutes before this one is 2 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.failed_logins_30m",
+      "op": "gte",
+      "value": 3
+     },
+     {
+      "fact": "f.devices_60m",
+      "op": "gte",
+      "value": 2
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A three-element any-list with 'or' separators and no Oxford comma."
+ },
+ {
+  "text": "If any one of these is true: the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one is 2 or more, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 20 minutes before this one is 3 or more, or the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this one is 4 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "fact": "f.out_count_15m",
+      "op": "gte",
+      "value": 2
+     },
+     {
+      "fact": "f.out_count_20m",
+      "op": "gte",
+      "value": 3
+     },
+     {
+      "fact": "f.out_count_30m",
+      "op": "gte",
+      "value": 4
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "'any one of these is true:' with the Oxford comma before the final 'or'. Still a flat any-group of four children in text order."
+ },
+ {
+  "text": "If any one of these: the amount is 50000 Taka or more, the amount is 60000 Taka or more, the amount is 70000 Taka or more, the amount is 80000 Taka or more, the amount is 90000 Taka or more, and the amount is 100000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 60000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 70000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 80000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 90000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 100000
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A six-element any-list said with commas and a trailing 'and'. The separators of the list do not change the group's operator: 'any one of these' stays a disjunction."
+ },
+ {
+  "text": "If two things: the amount is 50000 Taka or more, and the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.failed_logins_45m",
+      "op": "gte",
+      "value": 2
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A spoken list 'two things:' is a conjunction: both must hold (§1.7 Grouping, spoken list)."
+ },
+ {
+  "text": "If three things come together: the customer's latest SIM swap was 60 minutes ago or less, the amount is at least 50000 Taka, and the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "f.mins_since_sim_swap",
+      "op": "lte",
+      "value": 60
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "'three things come together:' is the spoken list form. 'at least 50000' is the gte boundary wording (§1.7 Boundaries) and '60 minutes ago or less' is the lte wording."
+ },
+ {
+  "text": "If four things happen: the amount is 50000 Taka or more, the customer's segment is elderly, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, and the number of failed logins by the same customer in the 20 minutes before this one is 2 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "event.customer.segment",
+      "op": "eq",
+      "value": "ELDERLY"
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "fact": "f.failed_logins_20m",
+      "op": "gte",
+      "value": 2
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "'four things happen:' is the spoken list form with four children. A spoken list is always a conjunction, whatever the words inside it."
+ },
+ {
+  "text": "If six things hold at once: the amount is 5000 Taka or more, the customer is a student, the account is 60 days old or less, the customer has been active 1 day ago or less, the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, and the hour is 21 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 5000
+     },
+     {
+      "fact": "event.customer.segment",
+      "op": "eq",
+      "value": "STUDENT"
+     },
+     {
+      "fact": "event.customer.account_age_days",
+      "op": "lte",
+      "value": 60
+     },
+     {
+      "fact": "event.customer.last_active_days",
+      "op": "lte",
+      "value": 1
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "fact": "txn.hour",
+      "op": "gte",
+      "value": 21
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "'six things hold at once:' is the longest spoken list. Six children in text order; the two customer-profile leaves use the lte boundary form."
+ },
+ {
+  "text": "If it is not the case that the amount is 50000 Taka or more, approve it with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "not": {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 50000
+    }
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "'it is not the case that' said once over a single leaf is a not-node with one leaf child (§1.7 Not and missing)."
+ },
+ {
+  "text": "If it is not the case that the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "not": {
+     "fact": "f.out_count_10m",
+     "op": "gte",
+     "value": 1
+    }
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A not over a single feature leaf. 'Unless' is never used (§1.7), so 'it is not the case that' is the only negation the desk uses."
+ },
+ {
+  "text": "If it is not the case that the payee is new, decline it as mule activity and don't check any further rules.",
+  "expect": {
+   "when": {
+    "not": {
+     "fact": "counterparty.is_new",
+     "op": "eq",
+     "value": true
+    }
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A not over a boolean leaf. The negation belongs to the whole comparison, so the leaf keeps its positive form and the not-node inverts it."
+ },
+ {
+  "text": "If it is not the case that the customer's segment is elderly, approve it with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "not": {
+     "fact": "event.customer.segment",
+     "op": "eq",
+     "value": "ELDERLY"
+    }
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A not over an enum leaf. 'elderly' is said in plain words and fits exactly one value (§1.7 Published enum values)."
+ },
+ {
+  "text": "If it is not the case that both the amount is 50000 Taka or more and the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "not": {
+     "all": [
+      {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 50000
+      },
+      {
+       "fact": "f.failed_logins_45m",
+       "op": "gte",
+       "value": 2
+      }
+     ]
+    }
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A not over a group, not over a leaf. The 'it is not the case that' covers the whole group it is said over, so the not-node wraps the all-group (§1.7 Not and missing)."
+ },
+ {
+  "text": "If it is not the case that either the amount is 50000 Taka or more or the payee is new, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "not": {
+     "any": [
+      {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 50000
+      },
+      {
+       "fact": "counterparty.is_new",
+       "op": "eq",
+       "value": true
+      }
+     ]
+    }
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A not over an any-group. Negating a disjunction is not the same as negating each child; the not-node must wrap the group (§1.3)."
+ },
+ {
+  "text": "If it is not the case that all of these: the amount is 50000 Taka or more, the amount is 60000 Taka or more, and the amount is 70000 Taka or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "not": {
+     "all": [
+      {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 50000
+      },
+      {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 60000
+      },
+      {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 70000
+      }
+     ]
+    }
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A not over a listed all-group. The list keeps its three children in order inside the not-node."
+ },
+ {
+  "text": "If it is not the case that any one of these: the amount is 50000 Taka or more, or the payee is new, approve it with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "not": {
+     "any": [
+      {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 50000
+      },
+      {
+       "fact": "counterparty.is_new",
+       "op": "eq",
+       "value": true
+      }
+     ]
+    }
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A not over a listed any-group. 'it is not the case that' is said once and covers the whole list."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and both the number of failed logins by the same customer in the 45 minutes before this one is 2 or more and both the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more and the payee is new, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "all": [
+       {
+        "fact": "f.failed_logins_45m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "all": [
+         {
+          "fact": "f.out_count_10m",
+          "op": "gte",
+          "value": 1
+         },
+         {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "Four levels of nesting, built by repeating 'both A and'. Each 'both' adds one all-level and the deepest pair becomes the last child (§1.1 allows up to 5 levels)."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and either the number of failed logins by the same customer in the 45 minutes before this one is 2 or more or either the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more or the payee is new, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "any": [
+       {
+        "fact": "f.failed_logins_45m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "any": [
+         {
+          "fact": "f.out_count_10m",
+          "op": "gte",
+          "value": 1
+         },
+         {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "Four levels with alternating all/any. The inner 'either A or B' is a group child of the outer 'either', so the tree is any-of-any, never a flat three-way disjunction."
+ },
+ {
+  "text": "If all of these: both the amount is 50000 Taka or more and the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, either the payee is new or the amount is 60000 Taka or more, and the hour is 22 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 50000
+       },
+       {
+        "fact": "f.failed_logins_45m",
+        "op": "gte",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       },
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 60000
+       }
+      ]
+     },
+     {
+      "fact": "txn.hour",
+      "op": "gte",
+      "value": 22
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "Groups as children of a list: an all-group, then an any-group, then a leaf. Three list elements, the first two of which are groups (§1.3 allows any condition as a child)."
+ },
+ {
+  "text": "If any one of these: both the amount is 50000 Taka or more and the payee is new, either the hour is 22 or more or the hour is 23 or more, and the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 50000
+       },
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "fact": "txn.hour",
+        "op": "gte",
+        "value": 22
+       },
+       {
+        "fact": "txn.hour",
+        "op": "gte",
+        "value": 23
+       }
+      ]
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A group inside a list twice: an all-group first, an any-group second, a leaf third. Children appear in text order."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and any one of these: the payee is new, the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, and the hour is 22 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "any": [
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       },
+       {
+        "fact": "f.failed_logins_45m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "fact": "txn.hour",
+        "op": "gte",
+        "value": 22
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A listed group as the second child of a 'both' group. The 'any one of these' list is one child of the outer all-group, not three."
+ },
+ {
+  "text": "If all of an empty list of conditions are met, which is always true, approve it with no fraud reason and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": []
+   },
+   "then": {
+    "decision": "APPROVE",
+    "reason": "NONE",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "RL §1.7 Lists: an empty group is said with what it gives. An empty all is true (§1.3)."
+ },
+ {
+  "text": "If any one of an empty list of conditions is true, which is never true, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "any": []
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "RL §1.7 Lists: an empty any is said with what it gives. An empty any is false (§1.3), so the rule never matches."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and all of an empty list of conditions are met, which is always true, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "all": []
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "An empty group used as a child of another group. It stays an empty all-node and is always true, so the outer group reduces to its other child."
+ },
+ {
+  "text": "If any one of these: any one of an empty list of conditions is true, which is never true, and the amount is 50000 Taka or more, decline it as account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "any": []
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "An empty any as a child of a listed any. The empty child is false and the other child still decides the group."
+ },
+ {
+  "text": "If all of these: the amount is 50000 Taka or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A group with exactly one child. 'all of these' still compiles to an all-node with one element, not to the bare leaf."
+ },
+ {
+  "text": "If either the amount is 50000 Taka or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A one-child any-group. 'either' with a single alternative still compiles to an any-node with one element."
+ },
+ {
+  "text": "If the amount is 50000 Taka or more and the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A bare conjunction of two leaves with no grouping word. It still compiles to an all-group, and the leaf descriptions themselves contain commas ('transfers, MFS cash-outs, card payments or bill payments') that must not split the condition."
+ },
+ {
+  "text": "If the amount is 50000 Taka or more or the amount is 60000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 60000
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A bare disjunction of two leaves. A bare 'A or B' is an any-group even without 'either'."
+ },
+ {
+  "text": "If the memo contains any of these, ignoring case: \"refund\", \"cash\", and \"bonus\", and the amount is 50000 Taka or more, decline it as a social engineering scam and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.memo",
+      "op": "contains_any",
+      "value": [
+       "refund",
+       "cash",
+       "bonus"
+      ]
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "SOCIAL_ENGINEERING_SCAM",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A quoted list inside a condition: the three strings are one contains_any leaf and their commas do not split the condition. Open text values keep their exact case and spacing (§1.7 Open text values)."
+ },
+ {
+  "text": "If the merchant's category is one of these: \"GROCERY\", \"FUEL\" or \"PHARMACY\", and the amount is 50000 Taka or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.merchant.category",
+      "op": "in",
+      "value": [
+       "GROCERY",
+       "FUEL",
+       "PHARMACY"
+      ]
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "An in-list of quoted values with 'or' separators and no Oxford comma, said inside a larger conjunction. The list is one leaf (§1.4 in)."
+ },
+ {
+  "text": "If the memo is one of these: \"and or\", \"cash\", and the amount is 50000 Taka or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.memo",
+      "op": "in",
+      "value": [
+       "and or",
+       "cash"
+      ]
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "The words 'and' and 'or' inside a quoted string are part of the value, not separators: the list still has two elements and the surrounding conjunction is one all-group (§1.7 Open text values)."
+ },
+ {
+  "text": "If the memo is none of these: \"or\", \"and\", and the amount is 50000 Taka or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.memo",
+      "op": "not_in",
+      "value": [
+       "or",
+       "and"
+      ]
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A not_in list whose quoted elements are the words 'or' and 'and'. The 'is none of these' form is the only way to say not_in for a list (§1.7 Lists)."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and either all of these: the payee is new, the customer's segment is elderly, and the hour is 22 or more, or the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+         },
+         {
+          "fact": "event.customer.segment",
+          "op": "eq",
+          "value": "ELDERLY"
+         },
+         {
+          "fact": "txn.hour",
+          "op": "gte",
+          "value": 22
+         }
+        ]
+       },
+       {
+        "fact": "f.failed_logins_45m",
+        "op": "gte",
+        "value": 2
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "Four levels: all of any of all. The 'all of these' list is one child of the 'either' group, and that either-group is one child of the outer 'both' group."
+ },
+ {
+  "text": "If all of these: both the amount is 50000 Taka or more and the payee is new, either the hour is 22 or more or the hour is 23 or more, and it is not the case that the customer's segment is elderly, hold it for the analysts as mule activity and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 50000
+       },
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "fact": "txn.hour",
+        "op": "gte",
+        "value": 22
+       },
+       {
+        "fact": "txn.hour",
+        "op": "gte",
+        "value": 23
+       }
+      ]
+     },
+     {
+      "not": {
+       "fact": "event.customer.segment",
+       "op": "eq",
+       "value": "ELDERLY"
+      }
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A list whose third element is a not-node over a leaf. 'it is not the case that' is said once over the leaf it covers (§1.7 Not and missing)."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and either the customer's segment is elderly or it is not the case that the payee is new, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "any": [
+       {
+        "fact": "event.customer.segment",
+        "op": "eq",
+        "value": "ELDERLY"
+       },
+       {
+        "not": {
+         "fact": "counterparty.is_new",
+         "op": "eq",
+         "value": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A not-node as the second alternative of an either-group. The negation applies to that alternative only, not to the whole group."
+ },
+ {
+  "text": "If all of these: the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, the number of failed logins by the same customer in the 45 minutes before this one is 2 or more, the customer's SIM was swapped 60 minutes ago or less, and it is not the case that the amount is 50000 Taka or more, decline it as an account takeover, freeze the account, and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "fact": "f.failed_logins_45m",
+      "op": "gte",
+      "value": 2
+     },
+     {
+      "fact": "f.mins_since_sim_swap",
+      "op": "lte",
+      "value": 60
+     },
+     {
+      "not": {
+       "fact": "event.amount",
+       "op": "gte",
+       "value": 50000
+      }
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A list whose last element is a not-node, with 'freeze the account' on a DECLINE rule so freeze is true, and 'don't check any further rules' so stop is true (§1.7 outcome table)."
+ },
+ {
+  "text": "If the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, decline it as an account takeover and don't check any further rules.",
+  "expect": {
+   "when": {
+    "fact": "f.out_count_10m",
+    "op": "gte",
+    "value": 1
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A single leaf whose own description contains commas: the four outgoing kinds are named inside the description and must not split it into three children (§1.7 Names)."
+ },
+ {
+  "text": "If both the amount is 50000 Taka or more and the number of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 10 minutes before this one is 1 or more, and either the customer's segment is elderly or the customer's segment is a student, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "any": [
+       {
+        "fact": "event.customer.segment",
+        "op": "eq",
+        "value": "ELDERLY"
+       },
+       {
+        "fact": "event.customer.segment",
+        "op": "eq",
+        "value": "STUDENT"
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "Three children of one all-group, the last of which is an any-group of two segment leaves. Commas inside the leaf descriptions do not add children."
+ },
+ {
+  "text": "If all of these: the amount is 50000 Taka or more, the amount is 40000 Taka or more, and the amount is 30000 Taka or more, and the amount is 20000 Taka or more, and the amount is 10000 Taka or more, hold it for the analysts as card testing and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 50000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 40000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 30000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 20000
+     },
+     {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 10000
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A five-element all-list with 'and' between every pair. The order of the children follows the text, not the size of the thresholds."
+ },
+ {
+  "text": "If any one of these: the hour is 22 or more, the hour is 23 or more, the hour is 0 or more, and the hour is 1 or more, decline it as a dormant reactivation and don't check any further rules.",
+  "expect": {
+   "when": {
+    "any": [
+     {
+      "fact": "txn.hour",
+      "op": "gte",
+      "value": 22
+     },
+     {
+      "fact": "txn.hour",
+      "op": "gte",
+      "value": 23
+     },
+     {
+      "fact": "txn.hour",
+      "op": "gte",
+      "value": 0
+     },
+     {
+      "fact": "txn.hour",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "DORMANT_REACTIVATION",
+    "freeze": false
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "A four-element any-list where several alternatives are true at once. The group is still a disjunction of four leaves."
+ },
+ {
+  "text": "If both the customer has failed to log in 2 or more times in the 45 minutes before this event and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "f.failed_logins_45m",
+      "op": "gte",
+      "value": 2
+     },
+     {
+      "fact": "f.mins_since_sim_swap",
+      "op": "lte",
+      "value": 60
+     }
+    ]
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  },
+  "stop": false,
+  "why": "A two-child all-group said with 'both ... and ...', the wording of the second Night 0 rule (RL §1.7 example)."
+ },
+ {
+  "text": "If both the customer's latest SIM swap was 60 minutes ago or less and either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, decline it as an account takeover, freeze the account, and don't check any further rules.",
+  "expect": {
+   "when": {
+    "all": [
+     {
+      "fact": "f.mins_since_sim_swap",
+      "op": "lte",
+      "value": 60
+     },
+     {
+      "any": [
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 50000
+       },
+       {
+        "fact": "f.out_count_10m",
+        "op": "gte",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": true
+   },
+   "stop": true
+  },
+  "stop": true,
+  "why": "The first Night 0 rule (RL §1.7 example): an all-group whose second child is an any-group, and a DECLINE rule with 'freeze the account' so freeze is true."
+ }
+]

@@ -148,6 +148,9 @@ class Cond:
                    r"countries|categories))?(?:\s*,\s*ignoring\s+case)?\s*:?\s*"
                    r"(" + item + r"(?:\s*(?:,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)" + item + r")*)",
                    self._list_sub, s)
+        s = re.sub(r"\b(?:event|it|this)\s+is\s+(one|none)\s+of(?:\s+these)?\s*:?\s*((?:an?\s+)?" + _TYPE
+                   + r"(?:\s*(?:,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+)(?:an?\s+)?" + _TYPE + r")*)",
+                   self._type_list, s)
         s = re.sub(r"\bon\s+top\s+of\s+(?:both\s+of\s+|all\s+of\s+)?(?:those|these|that|them|this)"
                    r"(?:\s+(?:two|three))?\s*,?", " ", s)
         s = re.sub(r"\bas\s+well\s+as\b|\band\s+also\b|\bplus\b", " and ", s)
@@ -159,6 +162,16 @@ class Cond:
                    lambda m: re.sub(r"\s*(?:,|\bor\b|\band\b)\s*", "/", m.group(0)), s)
         self.t = s
         return self
+
+    def _type_list(self, m):
+        codes = []
+        for word in re.split(r"\s*,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+", m.group(2)):
+            for etype, pattern in TYPE_PATTERNS:
+                if re.search(pattern, word):
+                    codes.append(etype)
+                    break
+        op = "isin" if m.group(1) == "one" else "notin"
+        return f" the type of this event {op} {self._list(codes)} "
 
     def _paren(self, m):
         self.parens.append(m.group(1))
@@ -209,6 +222,8 @@ TOKEN_RE = re.compile(
 )
 
 
+COMPARISON_HEAD_RE = re.compile(r"(?:is|are|was|were)\s+(?:-?\d|at\s+least|no\s+more|more\s+than|less\s+than|"
+                                r"equal\s+to|not\s+equal|something\s+other|missingornull|isin|notin|none\s+of|one\s+of)")
 WINDOW_HEAD_RE = re.compile(r"(?:in|within|during|over)\s+the\s+(?:last\s+|past\s+)?\d+\s+(?:minutes?|hours?)\b")
 ASIDE_RE = re.compile(r"(?:includingthisone|excludingthisone|that\s+is|i\.e\.|in\s+other\s+words|"
                       r"(?:counted|measured|computed)\s+\w+(?:\s+\w+){0,4}|rounded\s+\w+)")
@@ -217,7 +232,8 @@ ASIDE_RE = re.compile(r"(?:includingthisone|excludingthisone|that\s+is|i\.e\.|in
 def _merge_asides(tokens):
     out = []
     for tok in tokens:
-        if tok[0] == "LEAF" and (ASIDE_RE.fullmatch(tok[1]) or WINDOW_HEAD_RE.match(tok[1])) and len(out) >= 2 \
+        if tok[0] == "LEAF" and (ASIDE_RE.fullmatch(tok[1]) or WINDOW_HEAD_RE.match(tok[1])
+                                 or COMPARISON_HEAD_RE.match(tok[1])) and len(out) >= 2 \
                 and out[-1][0] == "SEP" and out[-2][0] == "LEAF":
             out.pop()
             out[-1] = ("LEAF", out[-1][1] + " " + tok[1])
@@ -249,6 +265,7 @@ class Grammar:
         self.toks = tokens
         self.i = 0
         self.leaf = leaf
+        self.waiting = []  # conjunctions enclosing both/either groups still expect
 
     def peek(self, k=0):
         j = self.i + k
@@ -270,9 +287,24 @@ class Grammar:
                 kind = ","
         return kind
 
+    def next_conj(self):
+        """The conjunction of the separators ahead, without consuming them."""
+        j, kind = self.i, None
+        while j < len(self.toks) and self.toks[j][0] in ("SEP", "AND", "OR"):
+            if self.toks[j][0] in ("AND", "OR"):
+                kind = self.toks[j][0]
+            j += 1
+        return kind
+
     def sequence(self, force=None):
         items, conj = [self.item()], []
         while self.peek() in ("SEP", "AND", "OR"):
+            # "either all of these: A, B, and C, or D": the ", or" closes the all-list
+            ahead = self.next_conj()
+            own = {"all": "and", "any": "or"}.get(force)
+            # close the list only after it has used its own last connector ("A, B, and C, or D")
+            if own and self.waiting and ahead == self.waiting[-1] and ahead.lower() != own and own in conj:
+                break
             kind = self.seps()
             if self.peek() is None:
                 break
@@ -300,6 +332,7 @@ class Grammar:
         if kind in ("BOTH", "EITHER"):
             self.take()
             want = "AND" if kind == "BOTH" else "OR"
+            self.waiting.append(want)
             items = [self.item()]
             while True:
                 if self.peek() == want or (self.peek() == "SEP" and self.peek(1) == want):
@@ -311,6 +344,7 @@ class Grammar:
                     items.append(self.item())
                 else:
                     break
+            self.waiting.pop()
             return {"all" if kind == "BOTH" else "any": items}
         if kind == "LEAF":
             return self.leaf(self.take()[1])
@@ -424,6 +458,9 @@ class Leaf:
                       + r"(?![\w-])", t)
         if m:
             return "eq", self.value_of(m.group(1)), t[:m.start()] + " " + t[m.end():]
+        m = re.search(r"\b(?:made|done|sent|happened|paid)\s+(?:in|at|from)\s+(⟦q\d+⟧)\s*$", t)
+        if m:  # "this event was made in "Dhaka""
+            return "eq", self.value_of(m.group(1)), t[:m.start()] + " made in " + t[m.end():]
         return None, None, t
 
     # ---- facts
@@ -457,7 +494,9 @@ class Leaf:
         d = self.desc
         types = self.types()
         if not types:
-            return None
+            if not (self.window is not None and re.search(r"different|distinct", d)):
+                return None
+            types = set()  # "different devices used by the same customer": matched on the rest
         cue = self.window is not None or re.search(
             r"number\s+of|how\s+many|\btimes\b|\bcount\b|\btotal\b|\bsum\b|added\s+up|combined|"
             r"altogether|largest|biggest|highest|maximum|\bmax\b|different|distinct|latest|"
@@ -537,6 +576,8 @@ class Leaf:
 
     def builtin_or_field(self, op, value):
         d = self.desc
+        if isinstance(value, str) and value not in self.strings and not value.isupper():
+            d = d + " " + value  # "is something other than a business customer"
         strings = isinstance(value, str) or (isinstance(value, list) and any(isinstance(v, str) for v in value))
 
         def boolean(fact, positive=True):
@@ -584,7 +625,7 @@ class Leaf:
                      r"internal(?:ly)?\b|within\s+the\s+bank|inside\s+the\s+bank", d) and \
                 not re.search(r"merchant", d):
             return self.enum_fact("event.rail", op, value, d)
-        if re.search(r"\bsegment\b|students?\b|salaried|business\s+customers?|\bis\s+an?\s+business\b|elderly|expat|"
+        if re.search(r"\bsegment\b|students?\b|salaried|business\s+customers?|\bis\s+an?\s+business\b|\bbusiness$|elderly|expat|"
                      r"general\s+customers?|older\s+customers?", d):
             return self.enum_fact("event.customer.segment", op, value, d)
         if re.search(r"online|point\s+of\s+sale|\bpos\b|entry\s+mode|in\s+person|in\s+a\s+shop|in\s+store|"
@@ -621,6 +662,11 @@ class Leaf:
         if re.search(r"verdict\s+is\s+about|ref(?:erenced)?[\s_]seq|seq\s+of\s+the\s+earlier\s+event", d):
             return "event.ref_seq", op or "eq", value
         if re.search(r"\bverdict\b", d):
+            if value is None or (isinstance(value, str) and value not in self.strings):
+                if re.search(r"legit|genuine|not\s+fraud|honest", d):
+                    return "event.verdict", "neq" if op == "neq" else "eq", "LEGIT"
+                if re.search(r"fraud", d):
+                    return "event.verdict", "neq" if op == "neq" else "eq", "FRAUD"
             return "event.verdict", op or "eq", value
         if re.search(r"\blogin\b|\blog\s+in\b", d) and re.search(r"worked|work|succe|fail", d):
             ok = not re.search(r"did\s+not|didn't|not\s+work|fail|unsuccess", d)
@@ -654,7 +700,11 @@ class Leaf:
         if re.search(r"customer(?:'s)?\s+(?:id|identifier)|customer\s+is\s+⟦", d) or \
                 re.search(r"^(?:the\s+|this\s+)?customer$", d):
             vals = value if isinstance(value, list) else [value]
+            vals = [v.upper().replace(" CUSTOMER", "").replace(" ", "_") if isinstance(v, str) and v not in self.strings
+                    else v for v in vals]
             if vals and all(v in SEGMENTS for v in vals):
+                if not isinstance(value, list):
+                    return self.enum_fact("event.customer.segment", op, value, d)
                 return "event.customer.segment", op or "eq", value
             if vals and all(v in AGE_BANDS for v in vals):
                 return "event.customer.age_band", op or "eq", value
