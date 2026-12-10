@@ -1,6 +1,6 @@
 # Night Watch: fraud decisions for Byte City Bank
 
-Team **TableTurners**, Byte City Mission 01.
+Team **TableTurners** (Hamza Hossain, Talal Abid, Abdullah Ahsan), Byte City Mission 01.
 
 - **Live:** https://byte-city-night-watch-jm89.onrender.com (`GET /health` → `{"status":"ok"}`)
 - **Endpoints:** `GET /health`, `POST /decide`
@@ -76,8 +76,8 @@ Measured on the live URL: typical response 80–150 ms. The slowest responses (~
 | Tool | Model | Used for |
 |---|---|---|
 | Claude Code | Claude Opus 5.5, Claude Sonnet 5.5 | Contract extraction, all of `app/`, verify scripts, deployment |
-| Claude (teammate) | Claude | Night and parser test cases, spec audit |
-| puku-cli | puku-ai-2.7 | Independent adversarial test cases (night, validation and parser sets) |
+| Claude Code (teammate) | Claude Opus 5.5 | Night and parser test cases, spec audit |
+| puku-cli (two seats) | puku-ai-2.7 | Independent adversarial test cases (night, validation and parser sets) |
 
 Every generated test expectation was checked against the spec before use. Wrong ones were corrected (with a note in the case's `why`) or dropped.
 
@@ -89,4 +89,4 @@ Every generated test expectation was checked against the spec before use. Wrong 
 
 ## Credits
 
-[FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) (both BSD-licensed), hosted on [Render](https://render.com). All project code was written during the event by team TableTurners (Hamza Hossain and teammate) with the AI tools above.
+[FastAPI](https://fastapi.tiangolo.com) and [Uvicorn](https://www.uvicorn.org) (both BSD-licensed), hosted on [Render](https://render.com). All project code was written during the event by team TableTurners (Hamza Hossain, Talal Abid, Abdullah Ahsan) with the AI tools above.
